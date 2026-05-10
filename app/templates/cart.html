@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>八闽兴农汇 - 购物车</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background-color: #f0f7e9;
+        }
+        /* 顶部导航 */
+        .top-nav {
+            background: #c8d9b4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 30px;
+        }
+        .nav-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d572c;
+        }
+        .nav-links a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 16px;
+        }
+        /* 购物车容器 */
+        .cart-container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .cart-title {
+            font-size: 22px;
+            color: #2d572c;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        /* 表格样式 */
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .cart-table th, .cart-table td {
+            padding: 15px 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-table th {
+            color: #2d572c;
+            font-weight: 600;
+        }
+        .cart-item-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        .item-name-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 数量控制 */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #c8d9b4;
+            background: #fff;
+            color: #2d572c;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-btn:hover {
+            background: #c8d9b4;
+        }
+        .delete-btn {
+            color: #e74c3c;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .delete-btn:hover {
+            text-decoration: underline;
+        }
+        /* 底部结算栏 */
+        .cart-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        .total-info {
+            font-size: 16px;
+            color: #333;
+        }
+        .total-price {
+            color: #e74c3c;
+            font-size: 20px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .pay-btn {
+            background: #2d572c;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .pay-btn:hover {
+            background: #1f3f1f;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 60px 0;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="nav-title">八闽兴农汇</div>
+        <div class="nav-links">
+            {% if username %}
+                <span>欢迎，{{ username }}</span>
+                <a href="/">首页</a>
+                <a href="/order">订单</a>
+                <a href="/logout">退出登录</a>
+            {% else %}
+                <a href="/login">登录</a>
+                <a href="/register">注册</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 购物车主体 -->
+    <div class="cart-container">
+        <h2 class="cart-title">全部商品</h2>
+        {% if cart_items %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="checkAll"> 全选</th>
+                    <th>商品名</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr class="cart-item" data-index="{{ loop.index0 }}" data-price="{{ item.price }}">
+                    <td><input type="checkbox" class="item-check"></td>
+                    <td class="item-name-cell">
+                        <img src="/static/uploads/{{ item.img if item.img else 'default.jpg' }}" class="cart-item-img" alt="商品图">
+                        {{ item.name }}
+                    </td>
+                    <td class="cart-price">¥{{ item.price }}</td>
+                    <td>
+                        <div class="quantity-control">
+                            <button class="qty-btn minus">-</button>
+                            <span class="qty-num">{{ item.quantity }}</span>
+                            <button class="qty-btn plus">+</button>
+                        </div>
+                    </td>
+                    <td class="subtotal">¥{{ "%.2f"|format(item.price * item.quantity) }}</td>
+                    <td>
+                        <a href="javascript:;" class="delete-btn" data-index="{{ loop.index0 }}">删除</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- 底部结算 -->
+        <div class="cart-footer">
+            <div class="total-info">
+                已选中 <span id="selectedCount">0</span> 件商品，共计：
+                <span class="total-price" id="totalPrice">¥0.00</span>
+            </div>
+            <button class="pay-btn" id="payBtn">去结算</button>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <p>购物车空空如也~</p>
+            <a href="/" style="color:#2d572c; text-decoration:none; margin-top:15px; display:inline-block;">去逛逛商品</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // 全选/取消全选
+        const checkAll = document.getElementById('checkAll');
+        const itemChecks = document.querySelectorAll('.item-check');
+        checkAll.addEventListener('change', () => {
+            itemChecks.forEach(cb => cb.checked = checkAll.checked);
+            calcTotal();
+        });
+        itemChecks.forEach(cb => cb.addEventListener('change', () => {
+            checkAll.checked = [...itemChecks].every(i => i.checked);
+            calcTotal();
+        }));
+
+        // 计算总价
+        function calcTotal() {
+            let count = 0;
+            let total = 0;
+            document.querySelectorAll('.cart-item').forEach(row => {
+                const checked = row.querySelector('.item-check').checked;
+                const price = parseFloat(row.dataset.price);
+                const qty = parseInt(row.querySelector('.qty-num').innerText);
+                if (checked) {
+                    count++;
+                    total += price * qty;
+                }
+            });
+            document.getElementById('selectedCount').innerText = count;
+            document.getElementById('totalPrice').innerText = '¥' + total.toFixed(2);
+        }
+
+        // 数量加减
+        document.querySelectorAll('.qty-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const row = this.closest('.cart-item');
+                const index = row.dataset.index;
+                const qtySpan = row.querySelector('.qty-num');
+                let qty = parseInt(qtySpan.innerText);
+                if (this.classList.contains('plus')) qty++;
+                else qty = Math.max(1, qty - 1);
+
+                qtySpan.innerText = qty;
+                // 更新小计
+                const price = parseFloat(row.dataset.price);
+                row.querySelector('.subtotal').innerText = '¥' + (price * qty).toFixed(2);
+                calcTotal();
+
+                // 同步到后端
+                fetch('/cart/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        index: index,
+                        change: this.classList.contains('plus') ? 1 : -1
+                    })
+                });
+            });
+        });
+
+        // 删除商品
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!confirm('确定要删除这个商品吗？')) return;
+                const index = this.dataset.index;
+                fetch('/cart/delete?index=' + index)
+                    .then(() => location.reload());
+            });
+        });
+
+        // 结算按钮
+        document.getElementById('payBtn').addEventListener('click', () => {
+            const selected = [...document.querySelectorAll('.item-check:checked')];
+            if (selected.length === 0) {
+                alert('请先勾选要结算的商品！');
+                return;
+            }
+            const indexes = selected.map(cb => cb.closest('.cart-item').dataset.index);
+            fetch('/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ selected_indexes: indexes })
+            }).then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                location.reload();
+            });
+        });
+    </script>
+</body>
+</html>

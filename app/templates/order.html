@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>八闽兴农汇 - 我的订单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background-color: #f0f7e9;
+        }
+        /* 顶部导航 */
+        .top-nav {
+            background: #c8d9b4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 30px;
+        }
+        .nav-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d572c;
+        }
+        .nav-links a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 16px;
+        }
+        .nav-links span {
+            color: #2d572c;
+            font-size: 16px;
+        }
+        /* 订单容器 */
+        .order-container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .order-title-bar {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .order-tab {
+            padding: 10px 25px;
+            font-size: 18px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .order-tab.active {
+            color: #2d572c;
+            border-bottom: 2px solid #2d572c;
+            font-weight: bold;
+        }
+        .order-tab:hover {
+            color: #2d572c;
+        }
+        /* 订单卡片 */
+        .order-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease;
+        }
+        .order-card:hover {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .order-header {
+            background: #f8faf6;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            color: #555;
+        }
+        .order-status {
+            color: #2d572c;
+            font-weight: bold;
+        }
+        /* 订单商品列表 */
+        .order-items {
+            padding: 15px;
+        }
+        .order-item-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .order-item-row:last-child {
+            margin-bottom: 0;
+        }
+        .item-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+            border: 1px solid #f0f0f0;
+        }
+        .item-info {
+            flex: 1;
+        }
+        .item-name {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        .item-qty {
+            font-size: 14px;
+            color: #888;
+        }
+        /* 订单右侧信息 */
+        .order-summary {
+            text-align: right;
+            padding: 15px;
+            border-top: 1px solid #eee;
+            font-size: 15px;
+        }
+        .summary-line {
+            margin-bottom: 6px;
+            color: #555;
+        }
+        .summary-price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 17px;
+        }
+        .empty-order {
+            text-align: center;
+            padding: 60px 0;
+            color: #999;
+        }
+        .empty-order p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .empty-order a {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #2d572c;
+            color: white !important;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 15px;
+            transition: background 0.2s ease;
+        }
+        .empty-order a:hover {
+            background: #3a6e38;
+        }
+        /* 订单操作按钮 */
+        .order-actions {
+            margin-top: 10px;
+        }
+        .order-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+        .btn-primary {
+            background: #2d572c;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #3a6e38;
+        }
+        .btn-default {
+            background: #f0f0f0;
+            color: #666;
+        }
+        .btn-default:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="nav-title">八闽兴农汇</div>
+        <div class="nav-links">
+            {% if username %}
+                <span>欢迎，{{ username }}</span>
+                <a href="/">首页</a>
+                <a href="/cart">购物车</a>
+                <a href="/logout">退出登录</a>
+            {% else %}
+                <a href="/login">登录</a>
+                <a href="/register">注册</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 订单主体 -->
+    <div class="order-container">
+        <div class="order-title-bar">
+            <div class="order-tab active" data-tab="all">我的订单</div>
+            <div class="order-tab" data-tab="processing">正在进行</div>
+            <div class="order-tab" data-tab="completed">已完成</div>
+        </div>
+
+        <!-- 订单列表容器 -->
+        <div class="order-list">
+            {% if orders %}
+                {% for order in orders %}
+                <div class="order-card" data-order-status="{{ order.status|lower }}">
+                    <!-- 订单头部 -->
+                    <div class="order-header">
+                        <span>订单号：{{ order.id }}</span>
+                        <span class="order-status">{{ order.status }}</span>
+                    </div>
+
+                    <!-- 订单商品列表 -->
+                    <div class="order-items">
+                        {% set order_items = namespace(items=[]) %}
+                        {% for oi in order.order_items %}
+                            {% set order_items.items = order_items.items + [oi] %}
+                        {% endfor %}
+                        {% for item in order_items.items %}
+                        <div class="order-item-row">
+                            <img src="/static/uploads/{{ item.img if item.img else 'default.jpg' }}" class="item-img" alt="{{ item.name }}">
+                            <div class="item-info">
+                                <div class="item-name">{{ item.name }}</div>
+                                <div class="item-qty">数量：{{ item.quantity }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- 订单汇总信息 -->
+                    <div class="order-summary">
+                        <div class="summary-line">总价：<span class="summary-price">¥{{ "%.2f"|format(order.order_price) }}</span></div>
+                        <div class="summary-line">下单时间：{{ order.create_time }}</div>
+                        <div class="summary-line">状态：{{ order.status }}</div>
+                        <!-- 订单操作按钮（根据状态显示） -->
+                        <div class="order-actions">
+                            {% if order.status == "正在进行" %}
+                                <button class="order-btn btn-primary">确认收货</button>
+                                <button class="order-btn btn-default">联系商家</button>
+                            {% elif order.status == "已完成" %}
+                                <button class="order-btn btn-default">再次购买</button>
+                                <button class="order-btn btn-default">查看评价</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="empty-order">
+                <p>还没有订单，快去购物车结算吧~</p>
+                <a href="/cart">去购物车</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 标签切换JS -->
+    <script>
+        // 获取所有标签和订单卡片
+        const tabs = document.querySelectorAll('.order-tab');
+        const orderCards = document.querySelectorAll('.order-card');
+
+        // 标签切换逻辑
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // 移除所有标签的active类
+                tabs.forEach(t => t.classList.remove('active'));
+                // 给当前点击的标签添加active类
+                tab.classList.add('active');
+
+                const tabType = tab.dataset.tab;
+                // 筛选订单卡片
+                orderCards.forEach(card => {
+                    if (tabType === 'all') {
+                        // 显示所有订单
+                        card.style.display = 'block';
+                    } else if (tabType === 'processing' && card.dataset.orderStatus === '正在进行') {
+                        card.style.display = 'block';
+                    } else if (tabType === 'completed' && card.dataset.orderStatus === '已完成') {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // 检查筛选后是否有订单显示
+                const visibleCards = document.querySelectorAll('.order-card[style="display: block;"]');
+                const emptyOrder = document.querySelector('.empty-order');
+                if (visibleCards.length === 0 && orderCards.length > 0) {
+                    emptyOrder.style.display = 'block';
+                    emptyOrder.querySelector('p').textContent = `暂无${tab.textContent}订单~`;
+                } else {
+                    emptyOrder.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

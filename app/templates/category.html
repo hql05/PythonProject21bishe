@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品分类 - 八闽兴农汇</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+
+        body {
+            background-color: #f0f7e9;
+            color: #2d572c;
+        }
+
+        .top-nav {
+            background-color: #c8d9b4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .top-nav .left-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .top-nav .right-links a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 15px;
+        }
+
+        .top-nav .right-links a:hover {
+            color: #15803d;
+        }
+
+        .main-nav {
+            background-color: #e8f3e0;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            gap: 30px;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-nav a {
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .main-nav a:hover,
+        .main-nav a.active {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background-color: transparent;
+            border: none;
+            color: #2d572c;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            min-width: 120px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 10px;
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f0f7e9;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .search-box {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box input {
+            padding: 8px 12px;
+            border: 1px solid #c8d9b4;
+            border-radius: 20px;
+            outline: none;
+            width: 200px;
+        }
+
+        .search-box button {
+            background-color: #c8d9b4;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin-left: -30px;
+            cursor: pointer;
+            color: #2d572c;
+        }
+
+        .main-content {
+            display: flex;
+            margin: 20px;
+        }
+
+        /* 左侧分类 */
+        .category-sidebar {
+            width: 150px;
+            background-color: #e8f3e0;
+            margin-right: 20px;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .sidebar-item {
+            padding: 15px;
+            margin: 5px 0;
+            background-color: #fff;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background-color: #c8d9b4;
+            color: #fff;
+        }
+
+        /* 商品网格 */
+        .product-list {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(200,217,180,0.3);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 180px;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            overflow: hidden;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #2d572c;
+        }
+
+        .product-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+
+        /* 加入购物车按钮 */
+        .add-cart {
+            width: 100%;
+            padding: 8px;
+            background-color: #c8d9b4;
+            color: #2d572c;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .add-cart:hover {
+            background-color: #b8c8a4;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            gap: 10px;
+        }
+
+        .page-btn {
+            padding: 8px 14px;
+            background: #e8f3e0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #c8d9b4;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-nav">
+        <div class="left-title">八闽兴农汇</div>
+        <div class="right-links">
+    {% if username %}
+        <!-- 已登录：显示用户名 + 退出登录 -->
+        <span>欢迎，{{ username }}</span>
+            <a href="/cart">🛒 购物车</a>   <!-- 这里加购物车 -->
+            <a href="/logout">退出登录</a>
+    {% else %}
+            <!-- 未登录：显示登录/注册按钮 -->
+            <a href="/login">登录</a>
+            <a href="/register">注册</a>
+    {% endif %}
+           <a href="#">订单</a>
+           <a href="#">在线客服</a>
+           <a href="#">帮助</a>
+</div>
+    </div>
+
+    <div class="main-nav">
+        <div class="logo-container">
+            <img src="/static/logo.png" alt="Logo">
+        </div>
+        <a href="/">首页</a>
+        <a href="/category" class="active">商品分类</a>
+        <div class="dropdown">
+            <button class="dropdown-btn">产地直供 ▼</button>
+            <div class="dropdown-content">
+                <a href="#">福州</a><a href="#">厦门</a><a href="#">泉州</a><a href="#">漳州</a>
+                <a href="#">莆田</a><a href="#">龙岩</a><a href="#">南平</a><a href="#">三明</a><a href="#">宁德</a>
+            </div>
+        </div>
+        <a href="#">我的</a>
+        <div class="search-box">
+            <input type="text" placeholder="搜索商品...">
+            <button>🔍</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- 左侧分类（可点击筛选） -->
+        <div class="category-sidebar">
+            <div class="sidebar-item active" data-category="all">全部商品</div>
+            <div class="sidebar-item" data-category="tea">茶叶</div>
+            <div class="sidebar-item" data-category="fruit">水果</div>
+            <div class="sidebar-item" data-category="rice">粮米</div>
+            <div class="sidebar-item" data-category="fish">禽畜水产</div>
+        </div>
+
+        <!-- 商品列表 -->
+        <div class="product-container">
+            <div class="product-list">
+                <!-- 全部商品 -->
+                <div class="product-card" data-category="all tea">
+                    <div class="product-img">茶叶图片</div>
+                    <div class="product-info">
+                        <div class="product-name">铁观音</div>
+                        <div class="product-desc">福建安溪特级铁观音，清香回甘</div>
+                        <div class="product-price">¥128.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="all tea">
+                    <div class="product-img">茶叶图片</div>
+                    <div class="product-info">
+                        <div class="product-name">大红袍</div>
+                        <div class="product-desc">武夷岩茶正宗大红袍</div>
+                        <div class="product-price">¥199.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-category="all fruit">
+                    <div class="product-img">水果图片</div>
+                    <div class="product-info">
+                        <div class="product-name">漳州杨梅</div>
+                        <div class="product-desc">新鲜采摘，酸甜多汁</div>
+                        <div class="product-price">¥45.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="all fruit">
+                    <div class="product-img">水果图片</div>
+                    <div class="product-info">
+                        <div class="product-name">莆田荔枝</div>
+                        <div class="product-desc">核小肉厚，香甜可口</div>
+                        <div class="product-price">¥68.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-category="all rice">
+                    <div class="product-img">粮米图片</div>
+                    <div class="product-info">
+                        <div class="product-name">武夷有机米</div>
+                        <div class="product-desc">绿色种植，香软可口</div>
+                        <div class="product-price">¥59.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="all rice">
+                    <div class="product-img">粮米图片</div>
+                    <div class="product-info">
+                        <div class="product-name">福建红米</div>
+                        <div class="product-desc">农家自产，营养丰富</div>
+                        <div class="product-price">¥72.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+
+                <div class="product-card" data-category="all fish">
+                    <div class="product-img">水产图片</div>
+                    <div class="product-info">
+                        <div class="product-name">大黄鱼</div>
+                        <div class="product-desc">宁德大黄鱼，鲜活速冻</div>
+                        <div class="product-price">¥89.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+                <div class="product-card" data-category="all fish">
+                    <div class="product-img">水产图片</div>
+                    <div class="product-info">
+                        <div class="product-name">土鸡蛋</div>
+                        <div class="product-desc">农家散养，营养健康</div>
+                        <div class="product-price">¥35.00</div>
+                        <button class="add-cart">加入购物车</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination">
+                <div class="page-btn active">1</div>
+                <div class="page-btn">2</div>
+                <div class="page-btn">3</div>
+            </div>
+        </div>
+    </div>
+
+        <script>
+        // 分类筛选
+        const items = document.querySelectorAll('.sidebar-item');
+        const cards = document.querySelectorAll('.product-card');
+
+        items.forEach(i => {
+            i.addEventListener('click', () => {
+                items.forEach(x => x.classList.remove('active'));
+                i.classList.add('active');
+                let cat = i.dataset.category;
+
+                cards.forEach(c => {
+                    if (cat === 'all' || c.dataset.category.includes(cat)) {
+                        c.style.display = 'block';
+                    } else {
+                        c.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // ---------------- 加入购物车（核心功能） ----------------
+        const carts = document.querySelectorAll('.add-cart');
+        carts.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const card = btn.closest('.product-card');
+                const name = card.querySelector('.product-name').innerText;
+                const desc = card.querySelector('.product-desc').innerText;
+                const price = card.querySelector('.product-price').innerText.replace('¥', '');
+
+                // 发送到后端
+                fetch('/add-to-cart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, desc, price })
+                }).then(res => res.json())
+                  .then(data => {
+                    alert('添加成功！');
+                });
+            });
+        });
+
+        // 分页功能
+        const pages = document.querySelectorAll('.page-btn');
+        pages.forEach(p => {
+            p.addEventListener('click', () => {
+                pages.forEach(x => x.classList.remove('active'));
+                p.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

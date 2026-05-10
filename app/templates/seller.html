@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>商家中心</title>
+</head>
+<body>
+    <h1>商家中心 - 商品管理</h1>
+    <a href="/seller/add">➕ 上传新商品</a>
+    <hr>
+
+    {% for p in products %}
+    <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+        <img src="/static/uploads/{{p.img}}" width="100">
+        <h3>{{p.name}}</h3>
+        <p>{{p.intro}}</p>
+        <p>价格：¥{{p.price}}</p>
+    </div>
+    {% endfor %}
+</body>
+</html>

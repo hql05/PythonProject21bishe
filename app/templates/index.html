@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>八闽兴农汇</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+
+        body {
+            background-color: #f0f7e9;
+            color: #2d572c;
+        }
+
+        .top-nav {
+            background-color: #c8d9b4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .top-nav .left-title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .top-nav .right-links a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 15px;
+        }
+
+        .top-nav .right-links a:hover {
+            color: #15803d;
+        }
+
+        .main-nav {
+            background-color: #e8f3e0;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            gap: 30px;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-nav a {
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .main-nav a:hover {
+            color: #15803d;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background-color: transparent;
+            border: none;
+            color: #2d572c;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            min-width: 120px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            display: block;
+            padding: 10px;
+            text-decoration: none;
+            color: #2d572c;
+            font-size: 14px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f0f7e9;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .search-box {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box input {
+            padding: 8px 12px;
+            border: 1px solid #c8d9b4;
+            border-radius: 20px;
+            outline: none;
+            width: 200px;
+        }
+
+        .search-box button {
+            background-color: #c8d9b4;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin-left: -30px;
+            cursor: pointer;
+            color: #2d572c;
+        }
+
+        .main-content {
+            display: flex;
+            margin: 20px;
+        }
+
+        .sidebar {
+            width: 150px;
+            background-color: #e8f3e0;
+            margin-right: 20px;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .sidebar-item {
+            padding: 15px;
+            margin: 5px 0;
+            background-color: #fff;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .sidebar-item:hover {
+            background-color: #c8d9b4;
+            color: #fff;
+        }
+
+        /* ———— 轮播图样式 (16:9 比例 + 过渡动画) ———— */
+        .carousel {
+            flex: 1;
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            padding-top: 35%; /* 16:9 比例 */
+            height: 0;
+        }
+
+        .carousel img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0; /* 初始透明 */
+            transition: opacity 0.8s ease-in-out; /* 过渡动画 */
+        }
+
+        .carousel img.active {
+            opacity: 1; /* 显示时不透明 */
+        }
+
+        .carousel button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.6);
+            border: none;
+            font-size: 20px;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            z-index: 10;
+            transition: background 0.3s ease; /* 按钮悬停动画 */
+        }
+
+        .carousel button:hover {
+            background: rgba(255,255,255,0.9);
+        }
+
+        .carousel .prev {
+            left: 10px;
+        }
+
+        .carousel .next {
+            right: 10px;
+        }
+
+        /* ———— 分类卡片 (图片更清晰，文字为白色) ———— */
+        .category-section {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 20px;
+            gap: 20px;
+        }
+
+        .category-card {
+            flex: 1;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease; /* 所有变化都有过渡 */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+            color: #FFFFFF; /* 文字颜色改为白色 */
+        }
+
+        .category-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* 降低遮罩透明度，让图片更清晰 */
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 1;
+            transition: background 0.3s ease; /* 遮罩过渡 */
+        }
+
+        .category-card span {
+            position: relative;
+            z-index: 2;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(200,217,180,0.3);
+        }
+
+        .category-card:hover::before {
+            /* 悬停时遮罩透明度略微增加，增强文字可读性 */
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .tea-card { background-image: url("/static/tea.jpg"); }
+        .fruit-card { background-image: url("/static/fruit.jpg"); }
+        .rice-card { background-image: url("/static/rice.jpg"); }
+        .fish-card { background-image: url("/static/fish.jpg"); }
+
+    </style>
+</head>
+
+<body>
+    <div class="top-nav">
+        <div class="left-title">八闽兴农汇</div>
+       <div class="right-links">
+    {% if username %}
+        <span>欢迎，{{ username }}</span>
+        <a href="/cart">🛒 购物车</a>
+        <a href="/order">📦 订单</a>
+        <!-- 新增：只有商家能看到的入口 -->
+        {% if session.role == 'seller' %}
+            <a href="/seller">🏪 商家中心</a>
+        {% endif %}
+        <a href="/logout">退出登录</a>
+    {% else %}
+        <a href="/login">登录</a>
+        <a href="/register">注册</a>
+    {% endif %}
+</div>
+    </div>
+
+    <div class="main-nav">
+        <div class="logo-container">
+            <img src="/static/logo.png" alt="Logo">
+        </div>
+        <a href="#">首页</a>
+        <a href="/category">商品分类</a>
+
+        <div class="dropdown">
+            <button class="dropdown-btn">产地直供 ▼</button>
+            <div class="dropdown-content">
+                <a href="#">福州</a><a href="#">厦门</a><a href="#">泉州</a><a href="#">漳州</a>
+                <a href="#">莆田</a><a href="#">龙岩</a><a href="#">南平</a><a href="#">三明</a><a href="#">宁德</a>
+            </div>
+        </div>
+
+        <a href="#">我的</a>
+
+        <div class="search-box">
+            <input type="text" placeholder="搜索商品...">
+            <button>🔍</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="sidebar">
+            <div class="sidebar-item">助农故事</div>
+            <div class="sidebar-item">乡村风采</div>
+        </div>
+
+        <!-- ———— 轮播图区域 (带过渡动画) ———— -->
+        <div class="carousel">
+            <img src="/static/mainpt1.jpg" class="active" alt="轮播1">
+            <img src="/static/mainpt2.jpg" alt="轮播2">
+            <img src="/static/mainpt3.jpg" alt="轮播3">
+            <button class="prev">←</button>
+            <button class="next">→</button>
+        </div>
+    </div>
+
+    <div class="category-section">
+        <div class="category-card tea-card"><span>茶叶</span></div>
+        <div class="category-card fruit-card"><span>水果</span></div>
+        <div class="category-card rice-card"><span>粮米</span></div>
+        <div class="category-card fish-card"><span>禽畜水产</span></div>
+    </div>
+
+    <!-- ———— 轮播JS ———— -->
+    <script>
+        const imgs = document.querySelectorAll('.carousel img');
+        const prev = document.querySelector('.prev');
+        const next = document.querySelector('.next');
+        let index = 0;
+
+        function showImg(n) {
+            imgs.forEach(img => img.classList.remove('active'));
+            index = (n + imgs.length) % imgs.length;
+            imgs[index].classList.add('active');
+        }
+
+        prev.addEventListener('click', () => showImg(index - 1));
+        next.addEventListener('click', () => showImg(index + 1));
+
+        // 自动轮播（3秒切换）
+        setInterval(() => showImg(index + 1), 3000);
+    </script>
+</body>
+</html>

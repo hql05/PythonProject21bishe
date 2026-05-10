@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>上传商品</title>
+</head>
+<body>
+    <h1>上传商品</h1>
+    <form action="/seller/do_add" method="POST" enctype="multipart/form-data">
+        商品名称：<input name="name" required><br><br>
+        商品简介：<textarea name="intro" required></textarea><br><br>
+        价格：<input name="price" required><br><br>
+        商品图片：<input type="file" name="img" required><br><br>
+        <button type="submit">上传商品</button>
+    </form>
+</body>
+</html>
