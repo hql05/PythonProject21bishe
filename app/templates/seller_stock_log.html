@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存变动记录 - {{ product.name }}</title>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-bg: #f0f7e9;
+            --danger: #d62828;
+            --success: #2d6a4f;
+            --warning: #e09f3e;
+            --gray-50: #f8f9fa;
+            --gray-100: #f0f0f0;
+            --gray-200: #e0e0e0;
+            --gray-500: #777;
+            --gray-700: #444;
+            --gray-900: #1a1a1a;
+            --radius: 10px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: #f0f4ed; color: var(--gray-900);
+        }
+        .topbar {
+            background: #fff; border-bottom: 1px solid var(--gray-200);
+            padding: 0 28px; height: 56px; display: flex;
+            align-items: center; justify-content: space-between;
+        }
+        .topbar .brand { font-size: 18px; font-weight: 700; color: var(--primary); }
+        .topbar a { text-decoration: none; color: var(--gray-500); font-size: 14px; margin-left: 16px; }
+        .topbar a:hover { color: var(--primary); }
+
+        .container { max-width: 900px; margin: 24px auto; padding: 0 20px; }
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .page-header h1 { font-size: 22px; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 18px; border: none; border-radius: 6px;
+            font-size: 13px; cursor: pointer; font-weight: 500;
+            text-decoration: none; transition: all 0.2s; font-family: inherit;
+        }
+        .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary-bg); }
+
+        .info-card {
+            background: #fff; border-radius: var(--radius);
+            padding: 20px 24px; margin-bottom: 20px;
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow);
+            display: flex; gap: 16px; align-items: center;
+        }
+        .info-card .current-stock {
+            font-size: 32px; font-weight: 700; color: var(--primary);
+        }
+        .info-card .stock-label { font-size: 13px; color: var(--gray-500); }
+        .info-card .alert-badge {
+            background: #fff3cd; color: #856404; padding: 4px 12px;
+            border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+
+        .log-table-wrap {
+            background: #fff; border-radius: var(--radius);
+            border: 1px solid var(--gray-200); box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .log-table { width: 100%; border-collapse: collapse; }
+        .log-table th {
+            padding: 14px 16px; text-align: left;
+            background: var(--gray-50); font-size: 12px; font-weight: 600;
+            color: var(--gray-500); border-bottom: 2px solid var(--gray-200);
+        }
+        .log-table td {
+            padding: 12px 16px; border-bottom: 1px solid var(--gray-100);
+            font-size: 14px;
+        }
+        .log-table tbody tr:hover { background: var(--gray-50); }
+        .log-table tbody tr:last-child td { border-bottom: none; }
+
+        .change-positive { color: var(--success); font-weight: 600; }
+        .change-negative { color: var(--danger); font-weight: 600; }
+
+        .empty-state {
+            text-align: center; padding: 60px; color: var(--gray-500);
+            background: #fff; border-radius: var(--radius); border: 1px solid var(--gray-200);
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand">八闽兴农汇 · 商家后台</div>
+    <div>
+        <a href="/seller">商品管理</a>
+        <a href="/seller/orders">订单管理</a>
+        <a href="/">返回首页</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>{{ product.name }} - 库存变动记录</h1>
+        <a href="/seller" class="btn btn-outline">&larr; 返回商品列表</a>
+    </div>
+
+    <div class="info-card">
+        <div>
+            <div class="stock-label">当前库存</div>
+            <div class="current-stock">{{ product.stock }} 件</div>
+        </div>
+        {% if product.stock <= product.alert_stock %}
+        <span class="alert-badge">⚠ 库存不足（预警值: {{ product.alert_stock }}）</span>
+        {% endif %}
+    </div>
+
+    {% if logs %}
+    <div class="log-table-wrap">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>变动前</th>
+                    <th>变动后</th>
+                    <th>变动量</th>
+                    <th>原因</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.created_at }}</td>
+                    <td>{{ log.old_stock }}</td>
+                    <td>{{ log.new_stock }}</td>
+                    <td>
+                        {% if log.change_amount > 0 %}
+                        <span class="change-positive">+{{ log.change_amount }}</span>
+                        {% elif log.change_amount < 0 %}
+                        <span class="change-negative">{{ log.change_amount }}</span>
+                        {% else %}
+                        0
+                        {% endif %}
+                    </td>
+                    <td>{{ log.reason }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">暂无库存变动记录</div>
+    {% endif %}
+</div>
+
+</body>
+</html>

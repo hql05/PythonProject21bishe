@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 八闽兴农汇</title>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --primary-bg: #f0f7e9;
+            --primary-border: #c8d9b4;
+            --danger: #d62828;
+            --danger-light: #f8d7da;
+            --gray-50: #f8f9fa;
+            --gray-100: #f0f0f0;
+            --gray-200: #e0e0e0;
+            --gray-300: #ccc;
+            --gray-400: #aaa;
+            --gray-500: #777;
+            --gray-700: #444;
+            --gray-900: #1a1a1a;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+            --transition: 0.2s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+            background: linear-gradient(180deg, #f0f7e9 0%, #e8f0e0 40%, #dce8d0 100%);
+            min-height: 100vh;
+            color: var(--gray-900);
+        }
+
+        .top-nav {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 32px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .top-nav .brand { font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; }
+        .top-nav .nav-links { display: flex; align-items: center; gap: 20px; }
+        .top-nav .nav-links a {
+            text-decoration: none; color: var(--gray-700); font-size: 14px;
+            transition: color var(--transition); font-weight: 500;
+        }
+        .top-nav .nav-links a:hover { color: var(--primary); }
+        .top-nav .nav-links a.active { color: var(--primary); font-weight: 700; }
+        .top-nav .welcome { color: var(--gray-500); font-size: 13px; }
+
+        .container { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+
+        .page-title {
+            font-size: 26px; font-weight: 700; color: var(--gray-900);
+            margin-bottom: 6px;
+        }
+        .page-subtitle { font-size: 13px; color: var(--gray-500); margin-bottom: 28px; }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 768px) { .profile-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        /* 左侧头像卡片 */
+        .avatar-card { text-align: center; }
+        .avatar-wrapper {
+            position: relative;
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+        .avatar-wrapper:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 28px rgba(0,0,0,0.18);
+        }
+        .avatar-wrapper img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .avatar-overlay {
+            position: absolute; inset: 0;
+            background: rgba(0,0,0,0.35);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity var(--transition);
+            color: #fff; font-size: 13px; font-weight: 600;
+        }
+        .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
+        .avatar-wrapper .default-avatar {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #c8d9b4 0%, #40916c 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 52px; color: #fff;
+        }
+        .avatar-username {
+            font-size: 18px; font-weight: 700; color: var(--gray-900);
+        }
+        .avatar-role {
+            display: inline-block;
+            margin-top: 6px; padding: 4px 14px;
+            border-radius: 20px; font-size: 12px; font-weight: 600;
+            background: var(--primary-bg); color: var(--primary);
+        }
+        .avatar-role.seller { background: #fff3cd; color: #856404; }
+        .avatar-role.admin { background: #cce5ff; color: #004085; }
+
+        /* 右侧表单 */
+        .form-card { }
+        .section-title {
+            font-size: 16px; font-weight: 700; color: var(--gray-900);
+            margin-bottom: 20px; padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-border);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title .icon { font-size: 18px; }
+        .required-dot {
+            color: var(--danger); font-weight: 700; margin-left: 2px;
+        }
+        .required-hint {
+            font-size: 11px; color: var(--gray-400); font-weight: 400;
+            margin-left: auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label {
+            font-size: 13px; font-weight: 600; color: var(--gray-700);
+        }
+        .form-group label .required { color: var(--danger); }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 14px; font-family: inherit;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+            background: var(--gray-50);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.08);
+            background: #fff;
+        }
+        .form-group input.error, .form-group select.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(214,40,40,0.08);
+        }
+        .form-group .error-msg {
+            font-size: 11px; color: var(--danger); display: none;
+        }
+        .form-group .error-msg.show { display: block; }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+        .form-group input[type="file"] {
+            padding: 8px; background: #fff;
+            cursor: pointer;
+        }
+        .form-group .hint {
+            font-size: 11px; color: var(--gray-400); margin-top: 2px;
+        }
+
+        .divider {
+            border: none; border-top: 1px solid var(--gray-200);
+            margin: 24px 0;
+        }
+
+        .btn-row {
+            display: flex; gap: 12px; justify-content: flex-end;
+            margin-top: 8px;
+        }
+        .btn {
+            padding: 11px 28px; border: none; border-radius: 8px;
+            font-size: 14px; cursor: pointer; font-weight: 600;
+            transition: all var(--transition); font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: #1b4d33; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,106,79,0.3); }
+        .btn-outline { background: #fff; color: var(--gray-700); border: 1.5px solid var(--gray-200); }
+        .btn-outline:hover { background: var(--gray-50); border-color: var(--gray-300); }
+
+        .toast {
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: #fff; padding: 12px 28px;
+            border-radius: 8px; font-size: 14px; font-weight: 600;
+            z-index: 999; opacity: 0; pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+        .info-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 10px; border-radius: 4px;
+            font-size: 11px; font-weight: 600;
+            background: #fff3cd; color: #856404;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="brand">八闽兴农汇</div>
+    <div class="nav-links">
+        {% if username %}
+        <span class="welcome">欢迎，{{ username }}</span>
+        <a href="/">首页</a>
+        <a href="/cart">购物车</a>
+        <a href="/order">订单</a>
+        <a href="/favorites">收藏</a>
+        <a href="/profile" class="active">我的</a>
+        {% if session.role == 'seller' %}<a href="/seller">商家中心</a>{% endif %}
+        <a href="/logout">退出登录</a>
+        {% else %}
+        <a href="/login">登录</a>
+        <a href="/register">注册</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <h1 class="page-title">个人中心</h1>
+    <p class="page-subtitle">管理您的个人信息与资料</p>
+
+    <form method="POST" enctype="multipart/form-data" id="profileForm" novalidate>
+        <div class="profile-grid">
+            <!-- 左侧头像区 -->
+            <div class="card avatar-card">
+                <label for="avatarInput" style="cursor:pointer;">
+                    <div class="avatar-wrapper" id="avatarPreview">
+                        {% if user.avatar %}
+                        <img src="/static/uploads/{{ user.avatar }}" alt="头像">
+                        {% else %}
+                        <div class="default-avatar">{{ (user.nickname or user.username)[:1] | upper }}</div>
+                        {% endif %}
+                        <div class="avatar-overlay">更换头像</div>
+                    </div>
+                </label>
+                <input type="file" id="avatarInput" name="avatar" accept="image/jpeg,image/png" style="display:none;" onchange="previewAvatar(this)">
+                <div class="avatar-username">{{ user.nickname or user.username }}</div>
+                <span class="avatar-role{% if user.role == 'seller' %} seller{% elif user.role == 'admin' %} admin{% endif %}">{{ {'user':'普通用户','seller':'商家','admin':'管理员'}.get(user.role, user.role) }}</span>
+                <div style="margin-top:8px;font-size:11px;color:var(--gray-400);">
+                    支持 JPG / PNG，最大 5MB
+                </div>
+            </div>
+
+            <!-- 右侧表单区 -->
+            <div class="card form-card">
+                <div class="section-title">
+                    <span class="icon">&#x1F464;</span> 基础信息
+                    <span class="required-hint"><span style="color:var(--danger);">*</span> 为必填项</span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" value="{{ user.username }}" disabled style="color:var(--gray-400);cursor:not-allowed;">
+                        <span class="hint">用户名注册后不可修改</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>昵称 <span class="required">*</span></label>
+                        <input type="text" name="nickname" id="nickname" value="{{ user.nickname }}" placeholder="给自己取个名字吧" maxlength="20" required>
+                        <span class="error-msg" id="nicknameError">请输入昵称</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>手机号码 <span class="required">*</span></label>
+                        <input type="tel" name="phone" id="phone" value="{{ user.phone }}" placeholder="请输入手机号码" maxlength="11" required>
+                        <span class="error-msg" id="phoneError">请输入有效的11位手机号码</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>性别</label>
+                        <select name="gender">
+                            <option value="">请选择</option>
+                            <option value="男" {% if user.gender == '男' %}selected{% endif %}>男</option>
+                            <option value="女" {% if user.gender == '女' %}selected{% endif %}>女</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>出生日期</label>
+                        <input type="date" name="birthdate" value="{{ user.birthdate }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>电子邮箱</label>
+                        <input type="email" name="email" id="email" value="{{ user.email }}" placeholder="example@mail.com">
+                        <span class="error-msg" id="emailError">请输入有效的邮箱地址</span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>收货地址 <span class="required">*</span></label>
+                        <input type="text" name="address" id="address" value="{{ user.address }}" placeholder="请输入默认收货地址" maxlength="100" required>
+                        <span class="error-msg" id="addressError">请输入收货地址</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>紧急联系人</label>
+                        <input type="text" name="emergency_contact" value="{{ user.emergency_contact }}" placeholder="姓名或手机号" maxlength="30">
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <div class="btn-row">
+                    <button type="button" class="btn btn-outline" onclick="history.back()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // 头像预览
+    function previewAvatar(input) {
+        if (!input.files || !input.files[0]) return;
+        var file = input.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('图片大小不能超过 5MB', true);
+            input.value = '';
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var wrapper = document.getElementById('avatarPreview');
+            wrapper.innerHTML = '<img src="' + e.target.result + '" alt="预览">'
+                + '<div class="avatar-overlay">更换头像</div>';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Toast
+    function showToast(msg, isError) {
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.background = isError ? 'var(--danger)' : 'var(--primary)';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2500);
+    }
+
+    // 表单验证
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        var valid = true;
+
+        function setError(id, input, condition) {
+            var el = document.getElementById(id + 'Error');
+            var inp = document.getElementById(id);
+            if (condition) {
+                if (el) el.classList.add('show');
+                if (inp) inp.classList.add('error');
+                valid = false;
+            } else {
+                if (el) el.classList.remove('show');
+                if (inp) inp.classList.remove('error');
+            }
+        }
+
+        var nickname = document.getElementById('nickname');
+        setError('nickname', nickname, !nickname.value.trim());
+
+        var phone = document.getElementById('phone');
+        setError('phone', phone, !/^1[3-9]\d{9}$/.test(phone.value.trim()));
+
+        var address = document.getElementById('address');
+        setError('address', address, !address.value.trim());
+
+        var email = document.getElementById('email');
+        if (email.value.trim()) {
+            setError('email', email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()));
+        }
+
+        if (!valid) {
+            e.preventDefault();
+            showToast('请检查并完善必填信息', true);
+        }
+    });
+
+    // 实时清除错误状态
+    document.querySelectorAll('input[name], select[name]').forEach(function(el) {
+        el.addEventListener('input', function() {
+            this.classList.remove('error');
+            var errEl = document.getElementById(this.name + 'Error');
+            if (errEl) errEl.classList.remove('show');
+        });
+    });
+</script>
+
+</body>
+</html>

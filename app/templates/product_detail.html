@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} - 八闽兴农汇</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "微软雅黑", sans-serif; }
+        body { background-color: #f0f7e9; color: #2d572c; }
+
+        .top-nav {
+            background-color: #c8d9b4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+        }
+        .top-nav .left-title { font-size: 20px; font-weight: bold; }
+        .top-nav .right-links a {
+            margin-left: 20px; text-decoration: none; color: #2d572c; font-size: 15px;
+        }
+        .top-nav .right-links a:hover { color: #15803d; }
+
+        .main-nav {
+            background-color: #e8f3e0;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            gap: 30px;
+        }
+        .logo-container {
+            width: 80px; height: 80px;
+            background-color: #fff; border-radius: 8px; overflow: hidden;
+        }
+        .logo-container img { width: 100%; height: 100%; object-fit: cover; }
+        .main-nav a { text-decoration: none; color: #2d572c; font-size: 16px; font-weight: 500; }
+        .main-nav a:hover { color: #15803d; }
+
+        .container { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+
+        .breadcrumb { font-size: 14px; color: #888; margin-bottom: 20px; }
+        .breadcrumb a { color: #2d572c; text-decoration: none; }
+        .breadcrumb a:hover { color: #15803d; }
+
+        .product-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        @media (max-width: 768px) { .product-main { grid-template-columns: 1fr; } }
+
+        .gallery { position: relative; }
+        .gallery .main-img {
+            width: 100%; height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gallery .main-img img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery .thumb-list { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .gallery .thumb {
+            width: 72px; height: 72px;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+            background: #f5f5f5;
+        }
+        .gallery .thumb:hover, .gallery .thumb.active { border-color: #2d6a4f; }
+        .gallery .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .product-info { display: flex; flex-direction: column; }
+        .product-info .pname { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+        .product-info .pprice {
+            font-size: 28px; font-weight: 700; color: #c0392b;
+            padding: 16px 0; border-bottom: 1px solid #eee; margin-bottom: 16px;
+        }
+        .product-info .pprice .unit { font-size: 16px; font-weight: 400; }
+
+        .info-row {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 12px; font-size: 14px; color: #555;
+        }
+        .info-row .label { color: #999; min-width: 50px; }
+        .info-row a { color: #2d6a4f; text-decoration: none; font-weight: 600; }
+        .info-row a:hover { text-decoration: underline; }
+        .info-row .stock-ok { color: #2d6a4f; }
+        .info-row .stock-low { color: #e74c3c; font-weight: 600; }
+
+        .action-bar {
+            display: flex; gap: 12px;
+            margin-top: auto; padding-top: 20px;
+        }
+        .btn {
+            padding: 12px 32px; border: none; border-radius: 8px;
+            font-size: 15px; cursor: pointer; font-weight: 600;
+            transition: all 0.2s; font-family: inherit;
+        }
+        .btn-cart { background: #c8d9b4; color: #2d572c; flex: 1; }
+        .btn-cart:hover { background: #b8c8a4; }
+        .btn-buy { background: #2d6a4f; color: #fff; flex: 1; }
+        .btn-buy:hover { background: #1b4d33; }
+
+        .section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-top: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 18px; font-weight: 700; color: #1a1a1a;
+            margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 2px solid #c8d9b4;
+        }
+        .section .desc-content { font-size: 14px; color: #555; line-height: 1.8; }
+        .section .desc-content img { max-width: 100%; }
+
+        .spec-table { width: 100%; border-collapse: collapse; }
+        .spec-table td {
+            padding: 10px 14px; border: 1px solid #e8f3e0; font-size: 13px; color: #555;
+        }
+        .spec-table td:first-child {
+            background: #f0f7e9; font-weight: 600; color: #2d572c; width: 120px;
+        }
+
+        .shop-card {
+            display: flex; align-items: center; gap: 16px;
+            background: #f0f7e9; border-radius: 10px; padding: 16px 20px;
+            cursor: pointer; transition: all 0.2s; text-decoration: none;
+        }
+        .shop-card:hover { background: #e0edd4; }
+        .shop-card .shop-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            overflow: hidden; background: #fff; flex-shrink: 0;
+        }
+        .shop-card .shop-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .shop-card .shop-info { flex: 1; }
+        .shop-card .shop-name { font-size: 16px; font-weight: 600; color: #2d572c; }
+        .shop-card .shop-intro {
+            font-size: 13px; color: #888;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px;
+        }
+        .shop-card .arrow { font-size: 20px; color: #999; }
+
+        /* 收藏按钮 */
+        .btn-fav {
+            background: #fff; color: #e74c3c; border: 1.5px solid #e74c3c;
+            padding: 12px 20px; border-radius: 8px; font-size: 15px;
+            cursor: pointer; font-weight: 600; transition: all 0.2s;
+        }
+        .btn-fav:hover { background: #fdecea; }
+        .btn-fav.favorited { background: #e74c3c; color: #fff; }
+
+        /* 评价区 */
+        .review-list { }
+        .review-item {
+            border-bottom: 1px solid #f0f0f0; padding: 16px 0;
+        }
+        .review-item:last-child { border-bottom: none; }
+        .review-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 6px;
+        }
+        .review-user { font-size: 14px; font-weight: 600; color: #2d572c; }
+        .review-time { font-size: 12px; color: #999; }
+        .stars { color: #e09f3e; font-size: 16px; letter-spacing: 2px; }
+        .stars .empty { color: #ddd; }
+        .review-content { font-size: 14px; color: #555; line-height: 1.6; }
+        .review-empty { text-align: center; padding: 30px; color: #999; }
+
+        /* 评价模态框 */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); z-index: 200;
+            justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: #fff; border-radius: 12px; padding: 28px;
+            width: 480px; max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal h3 { font-size: 17px; margin-bottom: 16px; color: #1a1a1a; }
+        .modal .form-group { margin-bottom: 16px; }
+        .modal .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+        .modal .form-group select, .modal .form-group textarea {
+            width: 100%; padding: 10px; border: 1px solid #e0e0e0;
+            border-radius: 6px; font-size: 13px; font-family: inherit; outline: none;
+        }
+        .modal .form-group textarea { min-height: 80px; resize: vertical; }
+        .modal .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .star-select { display: flex; gap: 4px; cursor: pointer; }
+        .star-select .star { font-size: 28px; color: #ddd; transition: color 0.15s; }
+        .star-select .star.selected { color: #e09f3e; }
+
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 8px;
+            font-size: 14px; cursor: pointer; font-weight: 600;
+            transition: all 0.2s; font-family: inherit;
+        }
+        .btn-primary { background: #2d6a4f; color: #fff; }
+        .btn-primary:hover { background: #1b4d33; }
+        .btn-ghost { background: #fff; color: #444; border: 1.5px solid #e0e0e0; }
+        .btn-ghost:hover { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="left-title">八闽兴农汇</div>
+    <div class="right-links">
+        {% if username %}
+        <span>欢迎，{{ username }}</span>
+        <a href="/cart">🛒 购物车</a>
+        <a href="/order">📦 订单</a>
+        {% if session.role == 'seller' %}<a href="/seller">🏪 商家中心</a>{% endif %}
+        <a href="/logout">退出登录</a>
+        {% else %}
+        <a href="/login">登录</a>
+        <a href="/register">注册</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="main-nav">
+    <div class="logo-container"><img src="/static/logo.png" alt="Logo"></div>
+    <a href="/">首页</a>
+    <a href="/category">商品分类</a>
+    <a href="/profile">我的</a>
+</div>
+
+<div class="container">
+    <div class="breadcrumb">
+        <a href="/">首页</a> &gt;
+        <a href="/category{% if product.category_id %}?cat_id={{ product.category_id }}{% endif %}">
+            {{ product.category.name if product.category else '商品分类' }}
+        </a> &gt;
+        {{ product.name }}
+    </div>
+
+    <div class="product-main">
+        <div class="gallery">
+            <div class="main-img" id="mainImg">
+                {% if product.img %}
+                <img src="/static/uploads/{{ product.img }}" alt="{{ product.name }}" id="displayImg">
+                {% else %}
+                <span style="color:#999;">暂无图片</span>
+                {% endif %}
+            </div>
+            <div class="thumb-list" id="thumbList">
+                {% if product.img %}
+                <div class="thumb active" onclick="switchImg('/static/uploads/{{ product.img }}', this)">
+                    <img src="/static/uploads/{{ product.img }}" alt="{{ product.name }}">
+                </div>
+                {% endif %}
+                {% for eimg in extra_images %}
+                <div class="thumb" onclick="switchImg('/static/uploads/{{ eimg }}', this)">
+                    <img src="/static/uploads/{{ eimg }}" alt="附加图片">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="product-info">
+            <h1 class="pname">{{ product.name }}</h1>
+            <div class="pprice"><span class="unit">¥</span>{{ "%.2f"|format(product.price) }}</div>
+
+            <div class="info-row">
+                <span class="label">商家：</span>
+                {% if product.shop %}
+                <a href="/shop/{{ product.shop.id }}">{{ product.shop.name }}</a>
+                {% elif product.seller %}
+                <span>{{ product.seller.username }}</span>
+                {% else %}
+                <span style="color:#999;">未知商家</span>
+                {% endif %}
+            </div>
+
+            <div class="info-row">
+                <span class="label">分类：</span>
+                <span>{{ product.category.name if product.category else '未分类' }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="label">库存：</span>
+                {% if product.stock > 0 %}
+                <span class="stock-ok">有货 ({{ product.stock }}件)</span>
+                {% else %}
+                <span class="stock-low">暂时缺货</span>
+                {% endif %}
+            </div>
+
+            <div class="action-bar">
+                <button class="btn btn-cart" onclick="addToCart()">加入购物车</button>
+                <button class="btn btn-buy" onclick="addToCart(); window.location.href='/cart'">立即购买</button>
+                <button class="btn-fav" id="favBtn" onclick="toggleFavorite()">♡ 收藏</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>规格参数</h2>
+        <table class="spec-table">
+            <tr><td>商品名称</td><td>{{ product.name }}</td></tr>
+            <tr><td>商品分类</td><td>{{ product.category.name if product.category else '未分类' }}</td></tr>
+            <tr><td>所属店铺</td><td>{{ product.shop.name if product.shop else '暂无' }}</td></tr>
+            <tr><td>商家</td><td>{{ product.seller.username if product.seller else '暂无' }}</td></tr>
+            <tr><td>价格</td><td>¥{{ "%.2f"|format(product.price) }}</td></tr>
+            <tr><td>库存</td><td>{{ product.stock }}件</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>商品描述</h2>
+        <div class="desc-content">
+            {% if product.intro %}
+            {{ product.intro|safe }}
+            {% else %}
+            <p style="color:#999;">暂无详细描述</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 商品评价 -->
+    <div class="section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 style="margin:0;padding:0;border:none;">商品评价</h2>
+            <button class="btn btn-primary" style="padding:8px 16px;font-size:13px;" onclick="openReviewModal()">写评价</button>
+        </div>
+        <div class="review-list" id="reviewList">
+            <div class="review-empty">加载中...</div>
+        </div>
+    </div>
+
+    {% if product.shop %}
+    <div class="section">
+        <h2>所属店铺</h2>
+        <a href="/shop/{{ product.shop.id }}" class="shop-card">
+            <div class="shop-avatar">
+                {% if product.shop.avatar %}
+                <img src="/static/uploads/{{ product.shop.avatar }}" alt="{{ product.shop.name }}">
+                {% else %}
+                <span style="font-size:24px;">🏪</span>
+                {% endif %}
+            </div>
+            <div class="shop-info">
+                <div class="shop-name">{{ product.shop.name }}</div>
+                <div class="shop-intro">{{ product.shop.intro[:80] if product.shop.intro else '' }}</div>
+            </div>
+            <span class="arrow">›</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 评价模态框 -->
+<div class="modal-overlay" id="reviewModal">
+    <div class="modal">
+        <h3>发表评价</h3>
+        <div class="form-group">
+            <label>星级评分</label>
+            <div class="star-select" id="starSelect">
+                <span class="star" data-v="1">★</span>
+                <span class="star" data-v="2">★</span>
+                <span class="star" data-v="3">★</span>
+                <span class="star" data-v="4">★</span>
+                <span class="star" data-v="5">★</span>
+            </div>
+            <input type="hidden" id="reviewRating" value="5">
+        </div>
+        <div class="form-group">
+            <label>评价内容</label>
+            <textarea id="reviewContent" placeholder="分享您的购买体验..." maxlength="500"></textarea>
+        </div>
+        <div class="form-group">
+            <label>关联订单</label>
+            <select id="reviewOrderId">
+                <option value="">请选择订单</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeReviewModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitReview()">提交评价</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var productId = {{ product.id }};
+    var shopId = {{ product.shop_id or 0 }};
+
+    function switchImg(src, thumb) {
+        var displayImg = document.getElementById('displayImg');
+        if (displayImg) { displayImg.src = src; }
+        document.querySelectorAll('.thumb').forEach(function(t) { t.classList.remove('active'); });
+        thumb.classList.add('active');
+    }
+
+    function addToCart() {
+        var descText = '{{ product.intro[:100] if product.intro else '' }}'.replace(/<[^>]*>/g, '').substring(0, 80);
+        fetch('/add-to-cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                product_id: {{ product.id }},
+                name: '{{ product.name }}',
+                desc: descText,
+                price: '{{ product.price }}',
+                img: '{{ product.img or '' }}'
+            })
+        }).then(function(res) { return res.json(); })
+          .then(function(data) {
+              if (data.status === 'ok') { alert('已添加到购物车！'); }
+          });
+    }
+
+    // 收藏功能
+    function toggleFavorite() {
+        fetch('/favorite/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'product', target_id: productId })
+        }).then(function(r) { return r.json(); })
+          .then(function(data) {
+              var btn = document.getElementById('favBtn');
+              if (data.status === 'added') {
+                  btn.classList.add('favorited');
+                  btn.innerHTML = '♥ 已收藏';
+              } else if (data.status === 'removed') {
+                  btn.classList.remove('favorited');
+                  btn.innerHTML = '♡ 收藏';
+              } else if (data.error) {
+                  alert(data.error);
+              }
+          });
+    }
+
+    // 加载收藏状态
+    fetch('/favorite/status', { credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data['product_' + productId]) {
+                var btn = document.getElementById('favBtn');
+                btn.classList.add('favorited');
+                btn.innerHTML = '♥ 已收藏';
+            }
+        });
+
+    // 加载评价列表
+    function loadReviews() {
+        fetch('/product/' + productId + '/reviews')
+            .then(function(r) { return r.json(); })
+            .then(function(reviews) {
+                var container = document.getElementById('reviewList');
+                if (!reviews.length) {
+                    container.innerHTML = '<div class="review-empty">暂无评价，快来第一个评价吧</div>';
+                    return;
+                }
+                var html = '';
+                reviews.forEach(function(r) {
+                    var starsHtml = '';
+                    for (var i = 1; i <= 5; i++) {
+                        starsHtml += '<span class="' + (i <= r.rating ? '' : 'empty') + '">★</span>';
+                    }
+                    html += '<div class="review-item">' +
+                        '<div class="review-header">' +
+                        '<span class="review-user">' + r.username + '</span>' +
+                        '<span class="review-time">' + r.created_at + '</span>' +
+                        '</div>' +
+                        '<div class="stars">' + starsHtml + '</div>' +
+                        '<div class="review-content">' + r.content + '</div>' +
+                        '</div>';
+                });
+                container.innerHTML = html;
+            });
+    }
+    loadReviews();
+
+    // 星级选择
+    document.querySelectorAll('#starSelect .star').forEach(function(s) {
+        s.addEventListener('click', function() {
+            var v = parseInt(this.dataset.v);
+            document.getElementById('reviewRating').value = v;
+            document.querySelectorAll('#starSelect .star').forEach(function(star, i) {
+                star.classList.toggle('selected', i < v);
+            });
+        });
+        s.addEventListener('mouseenter', function() {
+            var v = parseInt(this.dataset.v);
+            document.querySelectorAll('#starSelect .star').forEach(function(star, i) {
+                star.classList.toggle('selected', i < v);
+            });
+        });
+        s.addEventListener('mouseleave', function() {
+            var cur = parseInt(document.getElementById('reviewRating').value);
+            document.querySelectorAll('#starSelect .star').forEach(function(star, i) {
+                star.classList.toggle('selected', i < cur);
+            });
+        });
+    });
+    // 初始选中5星
+    document.querySelectorAll('#starSelect .star').forEach(function(star, i) {
+        star.classList.toggle('selected', i < 5);
+    });
+
+    // 评价模态框
+    function openReviewModal() {
+        // 加载用户已确认且包含本商品的订单
+        fetch('/order?json=1',
+            { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function(r) { return r.json(); })
+            .then(function(orders) {
+                var sel = document.getElementById('reviewOrderId');
+                sel.innerHTML = '<option value="">请选择订单</option>';
+                orders.forEach(function(o) {
+                    // 只显示已确认且包含本商品的订单
+                    if (o.status === '已确认') {
+                        sel.innerHTML += '<option value="' + o.id + '">订单#' + o.id + ' (' + o.create_time + ')</option>';
+                    }
+                });
+                if (sel.options.length <= 1) {
+                    alert('您还没有已确认的包含此商品的订单，无法评价');
+                    return;
+                }
+                document.getElementById('reviewContent').value = '';
+                document.getElementById('reviewRating').value = 5;
+                document.getElementById('reviewModal').classList.add('active');
+            })
+            .catch(function() {
+                alert('请先登录');
+            });
+    }
+
+    function closeReviewModal() {
+        document.getElementById('reviewModal').classList.remove('active');
+    }
+
+    function submitReview() {
+        var orderId = parseInt(document.getElementById('reviewOrderId').value);
+        var rating = parseInt(document.getElementById('reviewRating').value);
+        var content = document.getElementById('reviewContent').value.trim();
+
+        if (!orderId) { alert('请选择订单'); return; }
+        if (!content) { alert('请输入评价内容'); return; }
+
+        fetch('/review/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                product_id: productId,
+                order_id: orderId,
+                rating: rating,
+                content: content
+            })
+        }).then(function(r) { return r.json(); })
+          .then(function(data) {
+              if (data.status === 'ok') {
+                  closeReviewModal();
+                  loadReviews();
+                  alert('评价成功！');
+              } else {
+                  alert(data.error || '评价失败');
+              }
+          });
+    }
+
+    // 点击遮罩关闭模态框
+    document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+    });
+</script>
+
+</body>
+</html>

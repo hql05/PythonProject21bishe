@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的收藏 - 八闽兴农汇</title>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-bg: #f0f7e9;
+            --danger: #d62828;
+            --gray-50: #f8f9fa;
+            --gray-100: #f0f0f0;
+            --gray-200: #e0e0e0;
+            --gray-500: #777;
+            --gray-700: #444;
+            --gray-900: #1a1a1a;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "微软雅黑", sans-serif; }
+        body { background-color: #f0f7e9; color: #2d572c; }
+
+        .top-nav {
+            background-color: #c8d9b4;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 20px;
+        }
+        .top-nav .left-title { font-size: 20px; font-weight: bold; }
+        .top-nav .right-links a {
+            margin-left: 20px; text-decoration: none; color: #2d572c; font-size: 15px;
+        }
+        .top-nav .right-links a:hover { color: #15803d; }
+
+        .main-nav {
+            background-color: #e8f3e0;
+            display: flex; align-items: center; padding: 15px 20px; gap: 30px;
+        }
+        .main-nav a { text-decoration: none; color: #2d572c; font-size: 16px; font-weight: 500; }
+        .main-nav a:hover { color: #15803d; }
+
+        .container { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+
+        .page-title { font-size: 22px; font-weight: 700; color: var(--gray-900); margin-bottom: 20px; }
+
+        .tab-bar {
+            display: flex; gap: 0; margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 24px; border: 1.5px solid var(--primary);
+            background: #fff; color: var(--primary); cursor: pointer;
+            font-size: 14px; font-weight: 500; font-family: inherit;
+            transition: all 0.2s;
+        }
+        .tab-btn:first-child { border-radius: 8px 0 0 8px; }
+        .tab-btn:last-child { border-radius: 0 8px 8px 0; }
+        .tab-btn.active { background: var(--primary); color: #fff; }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); gap: 18px;
+        }
+        @media (max-width: 1000px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 700px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .product-card {
+            background: #fff; border-radius: var(--radius);
+            overflow: hidden; box-shadow: var(--shadow);
+            transition: all 0.3s ease; text-decoration: none; color: inherit; display: block;
+            position: relative;
+        }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .product-img {
+            width: 100%; height: 180px; background: #f5f5f5;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .product-img img { width: 100%; height: 100%; object-fit: cover; }
+        .product-info { padding: 14px; }
+        .product-name { font-size: 15px; font-weight: 600; color: #2d572c; margin-bottom: 4px; }
+        .product-price { font-size: 18px; font-weight: 700; color: #e74c3c; }
+
+        .shop-card {
+            background: #fff; border-radius: var(--radius);
+            padding: 20px; box-shadow: var(--shadow);
+            display: flex; align-items: center; gap: 16px;
+            text-decoration: none; color: inherit;
+            transition: all 0.3s ease; margin-bottom: 12px;
+        }
+        .shop-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+        .shop-avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            overflow: hidden; background: var(--primary-bg); flex-shrink: 0;
+        }
+        .shop-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .shop-info .sname { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+        .shop-info .sintro { font-size: 13px; color: var(--gray-500); }
+
+        .unfav-btn {
+            position: absolute; top: 8px; right: 8px;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(255,255,255,0.9); border: none;
+            cursor: pointer; font-size: 14px; color: #e74c3c;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2; transition: all 0.2s;
+        }
+        .unfav-btn:hover { background: #e74c3c; color: #fff; }
+
+        .empty-state {
+            text-align: center; padding: 80px 20px;
+            background: #fff; border-radius: var(--radius); box-shadow: var(--shadow);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 15px; color: var(--gray-500); }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="left-title">八闽兴农汇</div>
+    <div class="right-links">
+        {% if username %}
+        <span>欢迎，{{ username }}</span>
+        <a href="/cart">🛒 购物车</a>
+        <a href="/order">📦 订单</a>
+        <a href="/profile">👤 我的</a>
+        <a href="/logout">退出登录</a>
+        {% else %}
+        <a href="/login">登录</a>
+        <a href="/register">注册</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="main-nav">
+    <a href="/">首页</a>
+    <a href="/category">商品分类</a>
+    <a href="/profile">我的</a>
+</div>
+
+<div class="container">
+    <h1 class="page-title">我的收藏</h1>
+
+    <div class="tab-bar">
+        <a href="/favorites?type=product" class="tab-btn{% if fav_type == 'product' %} active{% endif %}">收藏的商品</a>
+        <a href="/favorites?type=shop" class="tab-btn{% if fav_type == 'shop' %} active{% endif %}">收藏的店铺</a>
+    </div>
+
+    {% if items %}
+        {% if fav_type == 'product' %}
+        <div class="product-grid">
+            {% for p in items %}
+            <div class="product-card" style="position:relative;">
+                <button class="unfav-btn" onclick="toggleFav(event, 'product', {{ p.id }})" title="取消收藏">✕</button>
+                <a href="/product/{{ p.id }}" style="text-decoration:none;color:inherit;display:block;">
+                    <div class="product-img">
+                        {% if p.img %}
+                        <img src="/static/uploads/{{ p.img }}" alt="{{ p.name }}" loading="lazy">
+                        {% else %}
+                        <span style="color:#ccc;">暂无图片</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">{{ p.name }}</div>
+                        <div class="product-price"><span class="unit" style="font-size:13px;">¥</span>{{ "%.2f"|format(p.price) }}</div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div>
+            {% for shop in items %}
+            <a href="/shop/{{ shop.id }}" class="shop-card" style="position:relative;">
+                <button class="unfav-btn" style="position:static;" onclick="toggleFav(event, 'shop', {{ shop.id }})" title="取消收藏">✕</button>
+                <div class="shop-avatar">
+                    {% if shop.avatar %}
+                    <img src="/static/uploads/{{ shop.avatar }}" alt="{{ shop.name }}">
+                    {% else %}
+                    <span style="font-size:28px;">🏪</span>
+                    {% endif %}
+                </div>
+                <div class="shop-info">
+                    <div class="sname">{{ shop.name }}</div>
+                    <div class="sintro">{{ shop.intro[:100] if shop.intro else '' }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">💝</div>
+        <p>还没有收藏的{{ '商品' if fav_type == 'product' else '店铺' }}</p>
+        <p style="font-size:13px;color:#999;margin-top:4px;">浏览商品时点击收藏按钮即可添加</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleFav(event, type, targetId) {
+    event.preventDefault();
+    event.stopPropagation();
+    fetch('/favorite/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: type, target_id: targetId })
+    }).then(function(r) { return r.json(); })
+      .then(function(data) {
+          if (data.status === 'removed') {
+              location.reload();
+          }
+      });
+}
+</script>
+
+</body>
+</html>
