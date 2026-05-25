@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑商品 - 商家后台</title>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-bg: #f0f7e9;
+            --danger: #d62828;
+            --warning: #e09f3e;
+            --gray-50: #f8f9fa;
+            --gray-100: #f0f0f0;
+            --gray-200: #e0e0e0;
+            --gray-300: #ccc;
+            --gray-500: #777;
+            --gray-700: #444;
+            --gray-900: #1a1a1a;
+            --radius: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f0f4ed;
+            color: var(--gray-900);
+        }
+
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar .brand { font-size: 18px; font-weight: 700; color: var(--primary); }
+        .topbar a { text-decoration: none; color: var(--gray-500); font-size: 14px; margin-left: 16px; }
+        .topbar a:hover { color: var(--primary); }
+
+        .container {
+            max-width: 1000px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 22px; font-weight: 700; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 24px;
+        }
+        @media (max-width: 800px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .form-card {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 32px;
+        }
+        .form-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .form-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .form-section h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px; height: 24px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+        .form-group label .hint {
+            font-weight: 400;
+            color: var(--gray-500);
+            font-size: 12px;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.08);
+        }
+
+        #editor-container {
+            height: 280px;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 0 0 6px 6px;
+        }
+
+        .current-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .current-image-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--gray-200);
+        }
+        .current-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .current-image-item .del-img {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 20px; height: 20px;
+            background: rgba(214,40,40,0.8);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--gray-200);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--gray-50);
+        }
+        .upload-zone:hover { border-color: var(--primary); background: var(--primary-bg); }
+        .upload-zone input { display: none; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: #1b4d33; }
+        .btn-ghost { background: #fff; color: var(--gray-700); border: 1.5px solid var(--gray-200); }
+        .btn-ghost:hover { background: var(--gray-50); }
+
+        .submit-area {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        /* 编辑历史侧边栏 */
+        .history-card {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 20px;
+            position: sticky;
+            top: 76px;
+        }
+        .history-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--gray-900);
+        }
+        .history-timeline { position: relative; }
+        .history-timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gray-200);
+        }
+        .history-item {
+            position: relative;
+            padding-left: 28px;
+            margin-bottom: 14px;
+        }
+        .history-item::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .history-item .hi-time {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+        .history-item .hi-field {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin: 2px 0;
+        }
+        .history-item .hi-change {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+        .history-item .hi-change .old-val {
+            color: var(--danger);
+            text-decoration: line-through;
+        }
+        .history-item .hi-change .new-val {
+            color: var(--primary);
+        }
+        .no-history {
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 13px;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand">八闽兴农汇 · 商家后台</div>
+    <div>
+        <a href="/seller">返回商品管理</a>
+        <a href="/seller/orders">订单管理</a>
+        <a href="/profile" style="margin-left:16px;">个人中心</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>编辑商品 — {{ product.name }}</h1>
+    </div>
+
+    <div class="layout">
+        <!-- 编辑表单 -->
+        <div>
+            <form class="form-card" action="/seller/do_edit/{{ product.id }}" method="POST" enctype="multipart/form-data" onsubmit="return validateEditForm()">
+                <div class="form-section">
+                    <h2><span class="section-num">1</span>基本信息</h2>
+                    <div class="form-group">
+                        <label>商品名称</label>
+                        <input type="text" name="name" id="prodName" value="{{ product.name }}" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label>商品说明</label>
+                        <div id="editor-container"></div>
+                        <input type="hidden" name="intro" id="introHidden" value="{{ product.intro }}">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2><span class="section-num">2</span>价格与库存</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>商品价格（元）<span class="hint">精确到分</span></label>
+                            <input type="number" name="price" id="prodPrice" value="{{ "%.2f"|format(product.price) }}" step="0.01" min="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>库存量</label>
+                            <input type="number" name="stock" value="{{ product.stock }}" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>库存预警阈值</label>
+                        <input type="number" name="alert_stock" value="{{ product.alert_stock }}" min="1" style="max-width:200px;">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2><span class="section-num">3</span>商品分类</h2>
+                    <div class="form-group">
+                        <label>商品分类</label>
+                        <select name="category_id" style="width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:6px;font-size:14px;font-family:inherit;outline:none;">
+                            <option value="">请选择商品分类</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if product.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2><span class="section-num">4</span>商品图片</h2>
+
+                    <!-- 当前主图 -->
+                    {% if product.img %}
+                    <div class="form-group">
+                        <label>当前主图</label>
+                        <div class="current-images">
+                            <div class="current-image-item">
+                                <img src="/static/uploads/{{ product.img }}" alt="{{ product.name }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label>更换主图 <span class="hint">留空则保持原主图</span></label>
+                        <div class="upload-zone" onclick="document.getElementById('mainImgInput').click()">
+                            <p>点击更换主图</p>
+                            <p class="hint" style="font-size:12px;color:var(--gray-500);">JPG / PNG，最大5MB</p>
+                            <input type="file" id="mainImgInput" name="img" accept="image/jpeg,image/png" onchange="previewMain(this)">
+                        </div>
+                        <div id="mainPreview" style="margin-top:10px;"></div>
+                    </div>
+
+                    <!-- 当前附加图片 -->
+                    {% set extra_images = product.images|fromjson if product.images is string else (product.images or []) %}
+                    {% if extra_images and extra_images|length > 0 %}
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>当前附加图片 <span class="hint">点击×删除</span></label>
+                        <div class="current-images" id="currentExtraImages">
+                            {% for eimg in extra_images %}
+                            <div class="current-image-item" data-img="{{ eimg }}">
+                                <img src="/static/uploads/{{ eimg }}" alt="附加图片">
+                                <button type="button" class="del-img" onclick="removeExistingExtra(this, '{{ eimg }}')">&times;</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <input type="hidden" name="remove_images" id="removeImages" value="">
+                    {% endif %}
+
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>添加更多图片 <span class="hint">可多选</span></label>
+                        <div class="upload-zone" onclick="document.getElementById('extraImgInput').click()">
+                            <p>点击添加更多图片</p>
+                            <p class="hint" style="font-size:12px;color:var(--gray-500);">JPG / PNG，最大5MB / 张</p>
+                            <input type="file" id="extraImgInput" name="extra_images" accept="image/jpeg,image/png" multiple onchange="previewExtra(this)">
+                        </div>
+                        <div id="extraPreview" class="current-images" style="margin-top:10px;"></div>
+                    </div>
+                </div>
+
+                <div class="submit-area">
+                    <a href="/seller" class="btn btn-ghost">取消</a>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 编辑历史 -->
+        <div>
+            <div class="history-card">
+                <h3>&#x1F4DD; 修改历史记录</h3>
+                {% set history = product.edit_history|fromjson if product.edit_history is string else (product.edit_history or []) %}
+                {% if history and history|length > 0 %}
+                <div class="history-timeline">
+                    {% for h in history|reverse %}
+                    <div class="history-item">
+                        <div class="hi-time">{{ h.time }}</div>
+                        <div class="hi-field">{{ h.field }}</div>
+                        <div class="hi-change">
+                            <span class="old-val">{{ h.old }}</span>
+                            &rarr;
+                            <span class="new-val">{{ h.new }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-history">
+                    <p>暂无修改记录</p>
+                    <p style="font-size:11px;margin-top:4px;">修改商品信息后将自动记录</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+    // 初始化富文本编辑器
+    var introContent = document.getElementById('introHidden').value;
+    var quill = new Quill('#editor-container', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ 'header': [1, 2, 3, false] }],
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                [{ 'color': [] }, { 'background': [] }],
+                [{ 'align': [] }],
+                ['link', 'image'],
+                ['clean']
+            ]
+        }
+    });
+    if (introContent) {
+        quill.root.innerHTML = introContent;
+    }
+
+    // 主图预览
+    function previewMain(input) {
+        var container = document.getElementById('mainPreview');
+        container.innerHTML = '';
+        if (input.files && input.files[0]) {
+            if (!validateImageFile(input.files[0])) { input.value = ''; return; }
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                container.innerHTML = '<div class="current-image-item"><img src="' + e.target.result + '" alt="新主图预览"></div>';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // 多图预览
+    var extraFiles = new DataTransfer();
+    function previewExtra(input) {
+        var container = document.getElementById('extraPreview');
+        for (var i = 0; i < input.files.length; i++) {
+            if (!validateImageFile(input.files[i])) continue;
+            extraFiles.items.add(input.files[i]);
+            (function(file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var div = document.createElement('div');
+                    div.className = 'current-image-item';
+                    div.innerHTML = '<img src="' + e.target.result + '" alt="预览"><button type="button" class="del-img" data-name="' + file.name + '" data-size="' + file.size + '" onclick="removeExtra(this)">&times;</button>';
+                    container.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            })(input.files[i]);
+        }
+        updateExtraInput();
+        input.value = '';
+    }
+
+    function removeExtra(btn) {
+        var name = btn.dataset.name;
+        var size = parseInt(btn.dataset.size);
+        var newDT = new DataTransfer();
+        for (var i = 0; i < extraFiles.files.length; i++) {
+            var f = extraFiles.files[i];
+            if (!(f.name === name && f.size === size)) {
+                newDT.items.add(f);
+            }
+        }
+        extraFiles = newDT;
+        btn.parentElement.remove();
+        updateExtraInput();
+    }
+
+    function updateExtraInput() {
+        var oldInput = document.getElementById('extraImgInput');
+        var newInput = document.createElement('input');
+        newInput.type = 'file';
+        newInput.id = 'extraImgInput';
+        newInput.name = 'extra_images';
+        newInput.accept = 'image/jpeg,image/png';
+        newInput.multiple = true;
+        newInput.style.display = 'none';
+        newInput.onchange = function() { previewExtra(this); };
+        newInput.files = extraFiles.files;
+        oldInput.parentNode.insertBefore(newInput, oldInput);
+        oldInput.remove();
+    }
+
+    // 删除已存在的附加图片
+    var removedImages = [];
+    function removeExistingExtra(btn, imgName) {
+        removedImages.push(imgName);
+        document.getElementById('removeImages').value = removedImages.join(',');
+        btn.parentElement.remove();
+    }
+
+    function validateImageFile(file) {
+        var allowed = ['image/jpeg', 'image/png', 'image/jpg'];
+        if (!allowed.includes(file.type)) {
+            alert('文件 "' + file.name + '" 格式不支持，仅支持JPG/PNG');
+            return false;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            alert('文件 "' + file.name + '" 超过5MB限制');
+            return false;
+        }
+        return true;
+    }
+
+    function validateEditForm() {
+        document.getElementById('introHidden').value = quill.root.innerHTML;
+        var name = document.getElementById('prodName').value.trim();
+        if (!name) { alert('请输入商品名称'); return false; }
+        var price = parseFloat(document.getElementById('prodPrice').value);
+        if (isNaN(price) || price <= 0) { alert('请输入有效的商品价格'); return false; }
+        return true;
+    }
+</script>
+
+</body>
+</html>

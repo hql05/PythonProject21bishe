@@ -285,7 +285,7 @@
         <span>欢迎，{{ username }}</span>
         <a href="/cart">🛒 购物车</a>
         <a href="/order">📦 订单</a>
-        <!-- 新增：只有商家能看到的入口 -->
+        <a href="/favorites">💝 收藏</a>
         {% if session.role == 'seller' %}
             <a href="/seller">🏪 商家中心</a>
         {% endif %}
@@ -312,11 +312,13 @@
             </div>
         </div>
 
-        <a href="#">我的</a>
+        <a href="/profile">我的</a>
 
         <div class="search-box">
-            <input type="text" placeholder="搜索商品...">
-            <button>🔍</button>
+            <form action="/search" method="GET" style="display:flex;">
+                <input type="text" name="q" placeholder="搜索商品...">
+                <button type="submit">🔍</button>
+            </form>
         </div>
     </div>
 
@@ -337,11 +339,37 @@
     </div>
 
     <div class="category-section">
-        <div class="category-card tea-card"><span>茶叶</span></div>
-        <div class="category-card fruit-card"><span>水果</span></div>
-        <div class="category-card rice-card"><span>粮米</span></div>
-        <div class="category-card fish-card"><span>禽畜水产</span></div>
+        <a href="/category?cat_id=1" class="category-card tea-card" style="text-decoration:none;"><span>茶叶</span></a>
+        <a href="/category?cat_id=2" class="category-card fruit-card" style="text-decoration:none;"><span>水果</span></a>
+        <a href="/category?cat_id=3" class="category-card rice-card" style="text-decoration:none;"><span>粮米</span></a>
+        <a href="/category?cat_id=4" class="category-card fish-card" style="text-decoration:none;"><span>禽畜水产</span></a>
     </div>
+
+    {% if products %}
+    <div style="margin:0 20px 30px;">
+        <h2 style="font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:16px;text-align:center;">最新上架</h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+            {% for p in products %}
+            <a href="/product/{{ p.id }}" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.05);text-decoration:none;color:inherit;display:block;">
+                <div style="width:100%;height:180px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                    {% if p.img %}
+                    <img src="/static/uploads/{{ p.img }}" alt="{{ p.name }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% else %}
+                    <span style="color:#ccc;">暂无图片</span>
+                    {% endif %}
+                </div>
+                <div style="padding:14px;">
+                    <div style="font-size:15px;font-weight:600;color:#2d572c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.name }}</div>
+                    {% if p.shop %}
+                    <div style="font-size:12px;color:#999;margin:4px 0;">{{ p.shop.name }}</div>
+                    {% endif %}
+                    <div style="font-size:18px;font-weight:700;color:#e74c3c;">¥{{ "%.2f"|format(p.price) }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 
     <!-- ———— 轮播JS ———— -->
     <script>

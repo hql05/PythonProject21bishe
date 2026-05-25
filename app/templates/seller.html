@@ -1,21 +1,850 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>商家中心</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商家后台 - 八闽兴农汇</title>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --primary-bg: #f0f7e9;
+            --danger: #d62828;
+            --danger-light: #f8d7da;
+            --warning: #e09f3e;
+            --warning-light: #fff3cd;
+            --success: #2d6a4f;
+            --success-light: #d4edda;
+            --info: #1d72b8;
+            --info-light: #cce5ff;
+            --gray-50: #f8f9fa;
+            --gray-100: #f0f0f0;
+            --gray-200: #e0e0e0;
+            --gray-300: #ccc;
+            --gray-500: #777;
+            --gray-700: #444;
+            --gray-900: #1a1a1a;
+            --radius: 10px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --shadow-hover: 0 6px 24px rgba(0,0,0,0.1);
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f0f4ed;
+            color: var(--gray-900);
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部导航 ===== */
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0 28px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .topbar .brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .topbar .brand .dot {
+            width: 10px; height: 10px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .topbar .user-area {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+        .topbar .user-area .role-badge {
+            background: var(--primary-bg);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .topbar a {
+            text-decoration: none;
+            color: var(--gray-500);
+            font-size: 14px;
+            transition: color var(--transition);
+        }
+        .topbar a:hover { color: var(--primary); }
+
+        /* ===== 主体布局 ===== */
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 56px);
+        }
+
+        /* ===== 侧边栏 ===== */
+        .sidebar {
+            width: 220px;
+            background: #fff;
+            border-right: 1px solid var(--gray-200);
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+        .sidebar .nav-section {
+            padding: 8px 20px 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            margin: 2px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--gray-700);
+            transition: all var(--transition);
+            border: none;
+            background: none;
+            width: calc(100% - 20px);
+            text-align: left;
+        }
+        .sidebar .nav-item:hover {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+        .sidebar .nav-item.active {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+        }
+        .sidebar .nav-item .icon {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+        .sidebar .nav-divider {
+            margin: 12px 20px;
+            border: none;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        /* ===== 主内容区 ===== */
+        .main {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 20px;
+        }
+
+        /* ===== 工具栏 ===== */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .toolbar-left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .toolbar-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all var(--transition);
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: #1b4d33; }
+        .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary-bg); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: #b71c1c; }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-warning:hover { background: #c2871b; }
+        .btn-ghost { background: transparent; color: var(--gray-700); border: 1px solid var(--gray-200); }
+        .btn-ghost:hover { background: var(--gray-50); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 4px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ===== 商品网格 ===== */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+            transition: all var(--transition);
+            position: relative;
+        }
+        .product-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+        .product-card .card-check {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 2;
+            width: 20px; height: 20px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .product-card .card-img-wrap {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: var(--gray-100);
+            overflow: hidden;
+        }
+        .product-card .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .card-img-wrap img {
+            transform: scale(1.05);
+        }
+        .product-card .card-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-up { background: var(--success-light); color: var(--success); }
+        .status-down { background: var(--danger-light); color: var(--danger); }
+        .product-card .card-body {
+            padding: 14px 16px;
+        }
+        .product-card .card-body .pname {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .product-card .card-body .pintro {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .product-card .card-body .pmeta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-card .card-body .pprice {
+            font-size: 20px;
+            font-weight: 700;
+            color: #c0392b;
+        }
+        .product-card .card-body .pprice .unit {
+            font-size: 13px;
+            font-weight: 400;
+        }
+        .product-card .card-body .pstock {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+        .product-card .card-body .pstock.alert {
+            color: var(--danger);
+            font-weight: 600;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .product-card .card-actions {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 14px;
+        }
+        .product-card .card-actions form {
+            display: inline;
+        }
+        .product-card .image-count {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        /* ===== 搜索筛选 ===== */
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 0 12px;
+            transition: border-color var(--transition);
+        }
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+        }
+        .search-box input {
+            border: none;
+            outline: none;
+            padding: 9px 0;
+            font-size: 13px;
+            width: 200px;
+            font-family: inherit;
+        }
+        .search-box .search-icon {
+            color: var(--gray-500);
+            font-size: 14px;
+        }
+
+        /* ===== 统计卡片 ===== */
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow);
+        }
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .stat-card .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+        }
+        .stat-card .stat-value.green { color: var(--success); }
+        .stat-card .stat-value.red { color: var(--danger); }
+        .stat-card .stat-value.blue { color: var(--info); }
+        .stat-card .stat-value.orange { color: var(--warning); }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 28px;
+            width: 420px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal h3 {
+            font-size: 17px;
+            margin-bottom: 16px;
+            color: var(--gray-900);
+        }
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+        .modal .form-group select,
+        .modal .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+        .modal .form-group select:focus,
+        .modal .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.08);
+        }
+        .modal .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .modal .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-500);
+        }
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .empty-state p {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        /* ===== 通知 ===== */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 300;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(120%); }
+            to { transform: translateX(0); }
+        }
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .nav-item span:not(.icon) { display: none; }
+            .sidebar .nav-section { display: none; }
+            .main { padding: 16px; }
+            .product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+        }
+    </style>
 </head>
 <body>
-    <h1>商家中心 - 商品管理</h1>
-    <a href="/seller/add">➕ 上传新商品</a>
-    <hr>
 
-    {% for p in products %}
-    <div style="border:1px solid #ccc; padding:10px; margin:10px;">
-        <img src="/static/uploads/{{p.img}}" width="100">
-        <h3>{{p.name}}</h3>
-        <p>{{p.intro}}</p>
-        <p>价格：¥{{p.price}}</p>
+<!-- 模态框：下架原因 -->
+<div class="modal-overlay" id="delistModal">
+    <div class="modal">
+        <h3>确认下架</h3>
+        <form id="delistForm" method="POST">
+            <div class="form-group">
+                <label>下架原因</label>
+                <select name="reason" id="delistReason">
+                    <option value="">请选择下架原因</option>
+                    <option value="库存不足">库存不足</option>
+                    <option value="季节下架">季节下架</option>
+                    <option value="价格调整">价格调整</option>
+                    <option value="商品更新">商品更新</option>
+                    <option value="停止销售">停止销售</option>
+                    <option value="其他原因">其他原因</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" onclick="closeDelistModal()">取消</button>
+                <button type="submit" class="btn btn-danger">确认下架</button>
+            </div>
+        </form>
     </div>
-    {% endfor %}
+</div>
+
+<!-- 模态框：批量库存管理 -->
+<div class="modal-overlay" id="batchStockModal">
+    <div class="modal">
+        <h3>批量调整库存</h3>
+        <form id="batchStockForm" action="/seller/batch_stock" method="POST">
+            <input type="hidden" name="ids" id="batchStockIds">
+            <p style="font-size:14px;color:var(--gray-700);margin-bottom:16px;">
+                已选择 <strong id="batchStockCount">0</strong> 个商品
+            </p>
+            <div class="form-group">
+                <label>操作类型</label>
+                <select name="action" style="width:100%;padding:10px;border:1px solid var(--gray-200);border-radius:6px;font-size:13px;font-family:inherit;outline:none;">
+                    <option value="set">设置为</option>
+                    <option value="add">增加</option>
+                    <option value="reduce">减少</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>数量</label>
+                <input type="number" name="amount" value="0" min="0" style="width:100%;padding:10px;border:1px solid var(--gray-200);border-radius:6px;font-size:13px;font-family:inherit;outline:none;">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" onclick="closeBatchStockModal()">取消</button>
+                <button type="submit" class="btn btn-primary">确认调整</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 模态框：批量下架 -->
+<div class="modal-overlay" id="batchDelistModal">
+    <div class="modal">
+        <h3>批量下架商品</h3>
+        <form id="batchDelistForm" action="/seller/batch_delist" method="POST">
+            <input type="hidden" name="ids" id="batchDelistIds">
+            <p style="font-size:14px;color:var(--gray-700);margin-bottom:16px;">
+                已选择 <strong id="batchCount">0</strong> 个商品
+            </p>
+            <div class="form-group">
+                <label>下架原因</label>
+                <select name="reason">
+                    <option value="">请选择下架原因</option>
+                    <option value="库存不足">库存不足</option>
+                    <option value="季节下架">季节下架</option>
+                    <option value="价格调整">价格调整</option>
+                    <option value="商品更新">商品更新</option>
+                    <option value="停止销售">停止销售</option>
+                    <option value="其他原因">其他原因</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" onclick="closeBatchDelistModal()">取消</button>
+                <button type="submit" class="btn btn-danger">批量下架</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========== 顶部导航 ========== -->
+<div class="topbar">
+    <div class="brand">
+        <span class="dot"></span>八闽兴农汇 · 商家后台
+    </div>
+    <div class="user-area">
+        <span>欢迎，{{ username }}</span>
+        <span class="role-badge">商家</span>
+        <a href="/">返回首页</a>
+        <a href="/profile">个人中心</a>
+        <a href="/logout">退出登录</a>
+    </div>
+</div>
+
+<!-- ========== 主体布局 ========== -->
+<div class="layout">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+        <div class="nav-section">商品管理中心</div>
+        <button class="nav-item active" data-tab="products" onclick="switchTab('products')">
+            <span class="icon">&#9632;</span> 商品列表
+        </button>
+        <a href="/seller/add" class="nav-item" style="text-decoration:none;">
+            <span class="icon">+</span> 添加商品
+        </a>
+
+        <hr class="nav-divider">
+
+        <div class="nav-section">店铺管理</div>
+        {% if shop %}
+        <a href="/seller/shop" class="nav-item" style="text-decoration:none;">
+            <span class="icon">&#x1F3EA;</span> 店铺信息
+        </a>
+        <a href="/shop/{{ shop.id }}" class="nav-item" style="text-decoration:none;" target="_blank">
+            <span class="icon">&#x1F4CB;</span> 预览店铺
+        </a>
+        {% else %}
+        <a href="/seller/shop" class="nav-item" style="text-decoration:none;color:#e09f3e;">
+            <span class="icon">&#x26A0;</span> 创建店铺
+        </a>
+        {% endif %}
+
+        <hr class="nav-divider">
+
+        <div class="nav-section">订单中心</div>
+        <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">
+            <span class="icon">&#9634;</span> 订单列表
+        </button>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="main">
+        <!-- ===== 商品管理Tab ===== -->
+        <div id="tab-products" class="tab-content">
+            <div class="page-title">商品管理中心</div>
+
+            {% if not shop %}
+            <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:#856404;display:flex;align-items:center;justify-content:space-between;">
+                <span><strong>&#x26A0; 您还未创建店铺</strong> — 创建店铺后才能上传和管理商品</span>
+                <a href="/seller/shop" class="btn btn-warning btn-sm">立即创建</a>
+            </div>
+            {% endif %}
+
+            <!-- 统计卡片 -->
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <div class="stat-label">全部商品</div>
+                    <div class="stat-value blue">{{ products|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">已上架</div>
+                    <div class="stat-value green">{{ products|selectattr('status','equalto','上架')|list|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">已下架</div>
+                    <div class="stat-value red">{{ products|selectattr('status','equalto','下架')|list|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">库存预警</div>
+                    <div class="stat-value orange">{{ products|selectattr('status','equalto','上架')|selectattr('stock','le',10)|list|length }}</div>
+                </div>
+            </div>
+
+            <!-- 工具栏 -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="search-box">
+                        <span class="search-icon">&#x1F50D;</span>
+                        <input type="text" id="productSearch" placeholder="搜索商品名称..." oninput="filterProducts()">
+                    </div>
+                    <select id="statusFilter" onchange="filterProducts()" style="padding:9px 12px;border:1px solid var(--gray-200);border-radius:6px;font-size:13px;font-family:inherit;outline:none;">
+                        <option value="all">全部状态</option>
+                        <option value="上架">已上架</option>
+                        <option value="下架">已下架</option>
+                    </select>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn btn-outline btn-sm" onclick="toggleSelectAll()">全选/取消</button>
+                    <button class="btn btn-primary btn-sm" id="batchStockBtn" disabled onclick="openBatchStockModal()">批量库存</button>
+                    <button class="btn btn-danger btn-sm" id="batchDelistBtn" disabled onclick="openBatchDelistModal()">批量下架</button>
+                    <a href="/seller/add" class="btn btn-primary btn-sm">+ 添加商品</a>
+                </div>
+            </div>
+
+            {% if products %}
+            <div class="product-grid" id="productGrid">
+                {% for p in products %}
+                <div class="product-card" data-name="{{ p.name|lower }}" data-status="{{ p.status }}">
+                    <input type="checkbox" class="card-check product-check" value="{{ p.id }}" onchange="updateBatchDelistBtn()">
+                    <div class="card-img-wrap">
+                        {% if p.img %}
+                        <img src="/static/uploads/{{ p.img }}" alt="{{ p.name }}" loading="lazy">
+                        {% else %}
+                        <img src="/static/logo.png" alt="默认图片" loading="lazy">
+                        {% endif %}
+                        {% set extra = p.images|default('[]') %}
+                        {% set extra_list = extra|fromjson if extra is string else extra %}
+                        {% if extra_list and extra_list|length > 0 %}
+                        <span class="image-count">{{ 1 + extra_list|length }}张图片</span>
+                        {% endif %}
+                        <span class="card-status {{ 'status-up' if p.status == '上架' else 'status-down' }}">
+                            {{ p.status }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="pname">{{ p.name }}</div>
+                        {% if p.category %}
+                        <div style="font-size:11px;color:var(--primary);margin-bottom:4px;background:var(--primary-bg);display:inline-block;padding:2px 8px;border-radius:4px;">{{ p.category.name }}</div>
+                        {% endif %}
+                        <div class="pintro">{{ p.intro[:80] if p.intro else '' }}</div>
+                        <div class="pmeta">
+                            <span class="pprice"><span class="unit">¥</span>{{ "%.2f"|format(p.price) }}</span>
+                            <span class="pstock {{ 'alert' if p.status == '上架' and p.stock <= p.alert_stock else '' }}">
+                                库存: {{ p.stock }}{% if p.status == '上架' and p.stock <= p.alert_stock %} ⚠{% endif %}
+                            </span>
+                        </div>
+                        {% if p.status == '下架' and p.delist_reason %}
+                        <div style="font-size:11px;color:var(--gray-500);margin-top:4px;">下架原因: {{ p.delist_reason }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-actions">
+                        <a href="/seller/edit/{{ p.id }}" class="btn btn-outline btn-sm" style="flex:1;text-align:center;">编辑</a>
+                        <a href="/seller/stock_log/{{ p.id }}" class="btn btn-ghost btn-sm" style="flex:1;text-align:center;">库存日志</a>
+                        {% if p.status == '上架' %}
+                        <button class="btn btn-warning btn-sm" style="flex:1;" onclick="openDelistModal({{ p.id }})">下架</button>
+                        {% else %}
+                        <form method="POST" action="/seller/relist/{{ p.id }}" style="flex:1;display:inline;">
+                            <button class="btn btn-primary btn-sm" style="width:100%;">上架</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">&#x1F4E6;</div>
+                <p>还没有商品</p>
+                <p style="font-size:13px;">点击"添加商品"开始上传您的第一个商品</p>
+                <a href="/seller/add" class="btn btn-primary" style="margin-top:12px;">+ 添加商品</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== 订单管理Tab ===== -->
+        <div id="tab-orders" class="tab-content" style="display:none;">
+            <div class="page-title">订单中心</div>
+            <div style="text-align:center;padding:40px;">
+                <p style="font-size:15px;color:var(--gray-500);margin-bottom:16px;">前往完整的订单管理页面进行筛选与操作</p>
+                <a href="/seller/orders" class="btn btn-primary">进入订单中心</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Tab切换
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        document.getElementById('tab-' + tab).style.display = 'block';
+        document.querySelectorAll('.sidebar .nav-item[data-tab]').forEach(el => el.classList.remove('active'));
+        const activeBtn = document.querySelector('.sidebar .nav-item[data-tab="' + tab + '"]');
+        if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    // 商品筛选
+    function filterProducts() {
+        const keyword = document.getElementById('productSearch').value.toLowerCase();
+        const status = document.getElementById('statusFilter').value;
+        document.querySelectorAll('#productGrid .product-card').forEach(card => {
+            const name = card.dataset.name;
+            const s = card.dataset.status;
+            const nameMatch = !keyword || name.includes(keyword);
+            const statusMatch = status === 'all' || s === status;
+            card.style.display = (nameMatch && statusMatch) ? '' : 'none';
+        });
+    }
+
+    // 复选框 - 批量操作
+    function updateBatchDelistBtn() {
+        const checked = document.querySelectorAll('.product-check:checked');
+        document.getElementById('batchDelistBtn').disabled = checked.length === 0;
+        document.getElementById('batchDelistBtn').textContent = '批量下架 (' + checked.length + ')';
+        document.getElementById('batchStockBtn').disabled = checked.length === 0;
+        document.getElementById('batchStockBtn').textContent = '批量库存 (' + checked.length + ')';
+    }
+
+    function toggleSelectAll() {
+        const checks = document.querySelectorAll('.product-check');
+        const allChecked = Array.from(checks).every(c => c.checked);
+        checks.forEach(c => { c.checked = !allChecked; });
+        updateBatchDelistBtn();
+    }
+
+    // 单个下架模态框
+    function openDelistModal(productId) {
+        document.getElementById('delistForm').action = '/seller/delist/' + productId;
+        document.getElementById('delistReason').value = '';
+        document.getElementById('delistModal').classList.add('active');
+    }
+    function closeDelistModal() {
+        document.getElementById('delistModal').classList.remove('active');
+    }
+
+    // 批量库存模态框
+    function openBatchStockModal() {
+        const checked = document.querySelectorAll('.product-check:checked');
+        const ids = Array.from(checked).map(c => c.value).join(',');
+        document.getElementById('batchStockIds').value = ids;
+        document.getElementById('batchStockCount').textContent = checked.length;
+        document.getElementById('batchStockModal').classList.add('active');
+    }
+    function closeBatchStockModal() {
+        document.getElementById('batchStockModal').classList.remove('active');
+    }
+
+    // 批量下架模态框
+    function openBatchDelistModal() {
+        const checked = document.querySelectorAll('.product-check:checked');
+        const ids = Array.from(checked).map(c => c.value).join(',');
+        document.getElementById('batchDelistIds').value = ids;
+        document.getElementById('batchCount').textContent = checked.length;
+        document.getElementById('batchDelistModal').classList.add('active');
+    }
+    function closeBatchDelistModal() {
+        document.getElementById('batchDelistModal').classList.remove('active');
+    }
+
+    // 点击遮罩关闭
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+    });
+
+    // 初始状态
+    updateBatchDelistBtn();
+</script>
+
 </body>
 </html>
