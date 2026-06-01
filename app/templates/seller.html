@@ -635,6 +635,13 @@
         <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">
             <span class="icon">&#9634;</span> 订单列表
         </button>
+
+        <hr class="nav-divider">
+
+        <div class="nav-section">消息中心</div>
+        <button class="nav-item" data-tab="chat" onclick="switchTab('chat')">
+            <span class="icon">&#x1F4AC;</span> 客户消息
+        </button>
     </aside>
 
     <!-- 主内容 -->
@@ -757,6 +764,15 @@
             <div style="text-align:center;padding:40px;">
                 <p style="font-size:15px;color:var(--gray-500);margin-bottom:16px;">前往完整的订单管理页面进行筛选与操作</p>
                 <a href="/seller/orders" class="btn btn-primary">进入订单中心</a>
+            </div>
+        </div>
+
+        <!-- ===== 消息中心Tab ===== -->
+        <div id="tab-chat" class="tab-content" style="display:none;">
+            <div class="page-title">消息中心</div>
+            <div style="text-align:center;padding:40px;">
+                <p style="font-size:15px;color:var(--gray-500);margin-bottom:16px;">前往完整的消息管理中心与客户实时沟通</p>
+                <a href="/chat/seller/messages" class="btn btn-primary">进入消息中心</a>
             </div>
         </div>
     </main>

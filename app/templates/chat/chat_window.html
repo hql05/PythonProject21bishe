@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天 - 八闽兴农汇</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #40916c;
+            --primary-bg: #f0f7e9;
+            --chat-bg: #eef4e8;
+            --chat-bubble-self: #c8d9b4;
+            --chat-bubble-other: #fff;
+            --chat-input-bg: #fff;
+            --chat-timestamp: #999;
+            --border-color: #e0e0e0;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+        }
+
+        [data-theme="dark"] {
+            --primary: #40916c;
+            --primary-light: #52b788;
+            --primary-bg: #1a2f1a;
+            --chat-bg: #1a1a2e;
+            --chat-bubble-self: #2d4a2d;
+            --chat-bubble-other: #2d2d3d;
+            --chat-input-bg: #2d2d3d;
+            --chat-timestamp: #888;
+            --border-color: #3d3d4d;
+            --text-primary: #e0e0e0;
+            --text-secondary: #aaa;
+            color: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+
+        body {
+            background: var(--chat-bg);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部栏 */
+        .chat-header {
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .chat-header { background: #1e1e2e; }
+
+        .chat-header .back-btn {
+            background: none; border: none; font-size: 20px; cursor: pointer;
+            color: var(--text-primary); padding: 6px;
+        }
+        .chat-header .other-avatar {
+            width: 42px; height: 42px; border-radius: 50%; overflow: hidden;
+            background: var(--primary-bg); flex-shrink: 0;
+        }
+        .chat-header .other-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .chat-header .other-avatar .placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 18px; color: var(--primary);
+        }
+        .chat-header .header-info { flex: 1; min-width: 0; }
+        .chat-header .header-info .name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .chat-header .header-info .shop-name {
+            font-size: 12px; color: var(--text-secondary);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .chat-header .header-actions {
+            display: flex; gap: 8px;
+        }
+        .chat-header .header-actions button {
+            background: none; border: 1px solid var(--border-color); border-radius: 6px;
+            padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--text-secondary);
+        }
+        .chat-header .header-actions button:hover { background: var(--primary-bg); color: var(--primary); }
+
+        /* 商品上下文卡片 */
+        .product-context {
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .product-context { background: #1e1e2e; }
+        .product-context .pc-thumb {
+            width: 48px; height: 48px; border-radius: 6px; overflow: hidden;
+            background: #f5f5f5; flex-shrink: 0;
+        }
+        .product-context .pc-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .product-context .pc-info { flex: 1; min-width: 0; }
+        .product-context .pc-name {
+            font-size: 13px; font-weight: 600; color: var(--text-primary);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .product-context .pc-price { font-size: 14px; font-weight: 700; color: #e74c3c; }
+
+        /* 消息列表 */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .chat-messages .load-more {
+            text-align: center; padding: 10px;
+        }
+        .chat-messages .load-more button {
+            background: none; border: 1px solid var(--border-color); border-radius: 20px;
+            padding: 6px 16px; font-size: 12px; cursor: pointer; color: var(--text-secondary);
+        }
+
+        /* 消息行 */
+        .msg-row {
+            display: flex; gap: 10px; max-width: 80%;
+        }
+        .msg-row.msg-mine { align-self: flex-end; flex-direction: row-reverse; }
+        .msg-row.msg-other { align-self: flex-start; }
+
+        .msg-avatar {
+            width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+            background: var(--primary-bg); flex-shrink: 0; align-self: flex-end;
+        }
+        .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .msg-avatar-placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 14px; color: var(--primary);
+        }
+
+        .msg-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+        .msg-sender-name { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
+
+        .msg-bubble {
+            padding: 10px 14px; border-radius: 12px;
+            font-size: 14px; line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .msg-mine .msg-bubble {
+            background: var(--chat-bubble-self);
+            border-bottom-right-radius: 4px;
+        }
+        .msg-other .msg-bubble {
+            background: var(--chat-bubble-other);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        [data-theme="dark"] .msg-other .msg-bubble { box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+
+        .msg-image { padding: 4px !important; background: transparent !important; box-shadow: none !important; }
+
+        .msg-meta {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 11px; color: var(--chat-timestamp);
+        }
+        .msg-mine .msg-meta { justify-content: flex-end; }
+        .msg-status.read { color: var(--primary); }
+        .msg-status.failed { color: #e74c3c; cursor: pointer; }
+
+        /* 商品卡片（聊天内） */
+        .msg-product-card { padding: 6px !important; background: var(--chat-bubble-other) !important; }
+
+        .product-card-chat {
+            display: flex; gap: 10px; width: 320px; max-width: 100%;
+            background: #fff; border-radius: 10px; overflow: hidden;
+            cursor: pointer; border: 1px solid var(--border-color);
+            transition: box-shadow 0.2s;
+        }
+        [data-theme="dark"] .product-card-chat { background: #2d2d3d; }
+        .product-card-chat:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+        .pcard-img {
+            width: 100px; height: 100px;
+            background: #f5f5f5; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .pcard-img img { width: 100%; height: 100%; object-fit: cover; }
+        .pcard-info {
+            flex: 1; padding: 10px 12px 10px 0;
+            display: flex; flex-direction: column; justify-content: space-between;
+            min-width: 0;
+        }
+        .pcard-name {
+            font-size: 13px; font-weight: 600; color: var(--text-primary);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; line-height: 1.4;
+        }
+        .pcard-price {
+            font-size: 16px; font-weight: 700; color: #e74c3c;
+        }
+        .pcard-btn {
+            display: inline-block; background: var(--primary); color: #fff;
+            padding: 4px 14px; border-radius: 14px; font-size: 12px;
+            text-decoration: none; align-self: flex-start;
+        }
+        .pcard-btn:hover { background: var(--primary-light); }
+
+        /* 推荐列表 */
+        .recommend-list {
+            display: flex; gap: 10px; overflow-x: auto;
+            padding: 4px 0; scroll-behavior: smooth;
+        }
+        .recommend-list::-webkit-scrollbar { height: 4px; }
+        .recommend-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+        .recommend-list .product-card-chat { flex-shrink: 0; width: 260px; }
+
+        /* 正在输入 */
+        .typing-indicator {
+            padding: 4px 20px 8px; font-size: 12px; color: var(--chat-timestamp);
+            font-style: italic; display: none;
+        }
+
+        /* 输入区 */
+        .chat-input-area {
+            background: var(--chat-input-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 16px;
+            display: flex; align-items: flex-end; gap: 10px;
+            flex-shrink: 0;
+        }
+        .chat-input-area textarea {
+            flex: 1; border: 1px solid var(--border-color); border-radius: 20px;
+            padding: 10px 16px; font-size: 14px; resize: none; outline: none;
+            background: var(--chat-bg); color: var(--text-primary);
+            max-height: 120px; min-height: 40px; line-height: 1.5;
+            font-family: inherit;
+        }
+        .chat-input-area textarea:focus { border-color: var(--primary); }
+        .chat-input-area button {
+            min-width: 44px; height: 44px; border-radius: 50%;
+            border: none; cursor: pointer; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .btn-send {
+            background: var(--primary); color: #fff;
+        }
+        .btn-send:hover { background: var(--primary-light); }
+        .btn-send:disabled { background: #ccc; cursor: not-allowed; }
+        .btn-upload {
+            background: transparent; color: var(--text-secondary);
+            border: 1px solid var(--border-color) !important;
+        }
+        .btn-upload:hover { background: var(--primary-bg); }
+        .btn-recommend {
+            background: transparent; color: var(--primary);
+            border: 1px solid var(--primary) !important;
+            font-size: 14px !important;
+        }
+
+        @media (max-width: 768px) {
+            .msg-row { max-width: 90%; }
+            .product-card-chat { width: 260px; }
+            .chat-header { padding: 10px 14px; }
+            .chat-messages { padding: 12px 14px; }
+            .chat-input-area { padding: 8px 12px; }
+            .msg-order-card { width: 260px; }
+        }
+
+        /* 订单卡片消息 */
+        .msg-order-card {
+            padding: 0 !important;
+            background: #fff !important;
+            border-radius: 10px;
+            overflow: hidden;
+            width: 310px;
+            max-width: 100%;
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .msg-order-card { background: #2d2d3d !important; }
+        .order-card-header {
+            padding: 10px 14px;
+            background: var(--primary-bg);
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 12px; color: var(--text-secondary);
+        }
+        .oc-status { font-weight: 600; color: var(--primary); }
+        .oc-status.cancelled { color: #e74c3c; }
+        .order-card-body { padding: 10px 14px; }
+        .oc-product { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+        .oc-product-img {
+            width: 56px; height: 56px; border-radius: 6px; overflow: hidden;
+            background: #f5f5f5; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .oc-product-img img { width: 100%; height: 100%; object-fit: cover; }
+        .oc-product-info { flex: 1; min-width: 0; }
+        .oc-product-info .oc-name { font-size: 13px; font-weight: 600; }
+        .oc-product-info .oc-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .order-card-footer {
+            padding: 8px 14px; border-top: 1px solid #f5f5f5;
+            font-size: 13px; color: var(--text-secondary);
+        }
+        [data-theme="dark"] .order-card-footer { border-color: #3d3d4d; }
+        .oc-total strong { color: #e74c3c; font-size: 15px; }
+        .order-card-actions {
+            padding: 8px 14px 12px; display: flex; gap: 8px; flex-wrap: wrap;
+        }
+        .oc-btn {
+            padding: 6px 12px; border-radius: 14px; font-size: 12px;
+            border: 1px solid var(--border-color); background: #fff;
+            cursor: pointer; color: var(--text-primary); transition: all 0.2s;
+        }
+        [data-theme="dark"] .oc-btn { background: #3d3d4d; }
+        .oc-btn:hover { background: var(--primary-bg); border-color: var(--primary); }
+        .oc-btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .oc-btn-primary:hover { background: var(--primary-light); }
+        .oc-btn-danger { color: #e74c3c; border-color: #e74c3c; }
+        .oc-btn-danger:hover { background: #fde8e8; }
+
+        /* 链接消息 */
+        .msg-link-card { padding: 4px !important; background: transparent !important; }
+        .link-card-link {
+            display: flex; gap: 10px; background: #fff; border-radius: 8px;
+            overflow: hidden; text-decoration: none; color: inherit;
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .link-card-link { background: #2d2d3d; }
+        .link-card-thumb {
+            width: 80px; height: 80px; background: #f5f5f5; flex-shrink: 0;
+        }
+        .link-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .link-card-info { flex: 1; padding: 10px; min-width: 0; }
+        .link-card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .link-card-url { font-size: 11px; color: var(--primary); word-break: break-all; }
+
+        /* 迷你下单面板 */
+        .mini-order-panel {
+            position: absolute; bottom: 60px; left: 10px; right: 10px;
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.12);
+            max-height: 380px; overflow-y: auto; z-index: 50; display: none;
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .mini-order-panel { background: #1e1e2e; }
+        .mini-order-panel.active { display: block; }
+        .mini-order-header {
+            padding: 10px 14px; border-bottom: 1px solid var(--border-color);
+            font-weight: 600; font-size: 14px; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        .mini-order-body { padding: 12px 14px; }
+        .order-product-item {
+            display: flex; gap: 10px; padding: 10px; border-radius: 8px;
+            cursor: pointer; transition: background 0.15s; margin-bottom: 6px;
+            border: 1px solid #f5f5f5;
+        }
+        .order-product-item:hover { background: var(--primary-bg); }
+        .opi-img {
+            width: 56px; height: 56px; border-radius: 6px; overflow: hidden;
+            background: #f5f5f5; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .opi-img img { width: 100%; height: 100%; object-fit: cover; }
+        .opi-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+        .opi-name { font-size: 13px; font-weight: 600; }
+        .opi-price { font-size: 15px; font-weight: 700; color: #e74c3c; margin-top: 2px; }
+        .order-form-product {
+            display: flex; gap: 10px; padding: 10px; border-radius: 8px;
+            background: #f9fafb; margin-bottom: 10px;
+        }
+        .qty-stepper {
+            display: flex; align-items: center; gap: 10px; margin: 14px 0;
+        }
+        .qty-stepper button {
+            width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid var(--border-color); background: #fff;
+            font-size: 18px; cursor: pointer; line-height: 1;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .qty-stepper .qty-value { font-size: 16px; font-weight: 600; min-width: 24px; text-align: center; }
+        .btn-mock-pay {
+            width: 100%; padding: 10px; background: var(--primary); color: #fff;
+            border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+            cursor: pointer; margin-top: 12px;
+        }
+        .btn-mock-pay:hover { background: var(--primary-light); }
+    </style>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<div class="chat-header">
+    <button class="back-btn" onclick="history.back()">&#x2190;</button>
+    <div class="other-avatar">
+        {% if other and other.avatar %}
+        <img src="/static/uploads/{{ other.avatar }}" alt="">
+        {% else %}
+        <div class="placeholder">{{ (other.nickname or other.username or '?')[0] }}</div>
+        {% endif %}
+    </div>
+    <div class="header-info">
+        <div class="name">{{ other.nickname or other.username if other else '未知用户' }}</div>
+        {% if shop %}
+        <div class="shop-name">{{ shop.name }}</div>
+        {% endif %}
+    </div>
+    <div class="header-actions">
+        <button onclick="toggleTheme()" title="切换暗色模式" id="themeToggleBtn">🌙</button>
+        <button onclick="ChatClient.fetchRecommendations()" title="推荐商品">📦 推荐</button>
+    </div>
+</div>
+
+<!-- 商品上下文 -->
+{% if product %}
+<div class="product-context">
+    <div class="pc-thumb">
+        {% if product.img %}
+        <img src="/static/uploads/{{ product.img }}" alt="{{ product.name }}">
+        {% else %}
+        <span style="color:#999;font-size:12px;">暂无</span>
+        {% endif %}
+    </div>
+    <div class="pc-info">
+        <div class="pc-name">{{ product.name }}</div>
+        <div class="pc-price">¥{{ "%.2f"|format(product.price) }}</div>
+    </div>
+    <a href="/product/{{ product.id }}" class="pcard-btn" target="_blank">查看详情</a>
+</div>
+{% endif %}
+
+<!-- 消息列表 -->
+<div class="chat-messages" id="chat-messages">
+    <div class="load-more" id="load-more">
+        <button onclick="loadMoreHistory()">加载更多历史消息</button>
+    </div>
+</div>
+
+<!-- 正在输入 -->
+<div class="typing-indicator" id="typing-indicator"></div>
+
+<!-- 迷你下单面板 -->
+<div class="mini-order-panel" id="miniOrderPanel"></div>
+
+<!-- 输入区 -->
+<div class="chat-input-area" style="position:relative;">
+    <label class="btn-upload" style="cursor:pointer;" title="发送图片">
+        &#x1F4F7;
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif" style="display:none;" onchange="handleImageUpload()">
+    </label>
+    <button class="btn-recommend" onclick="ChatClient.fetchRecommendations()" title="推荐商品">&#x1F4E6;</button>
+    <button class="btn-recommend" onclick="handleOrderClick()" title="聊天下单" style="color:#e74c3c;border-color:#e74c3c !important;">&#x1F4B0;</button>
+    <textarea id="msgInput" rows="1" placeholder="输入消息..." maxlength="5000"
+              onkeydown="handleInputKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="btn-send" id="sendBtn" onclick="sendTextMessage()">&#x27A4;</button>
+</div>
+
+<script src="/static/chat/chat.js"></script>
+<script src="/static/chat/chat-ui.js"></script>
+<script src="/static/chat/chat-order.js"></script>
+<script>
+    // 全局变量
+    var CONVERSATION_ID = {{ conversation.id }};
+    var CHAT_USER_ID = {{ session.user_id }};
+    var CHAT_USER_NAME = '{{ session.get("username", "") }}';
+    var CHAT_USER_AVATAR = '';
+    var SHOP_ID = {{ shop.id if shop else 0 }};
+
+    // 初始化下单模块
+    ChatOrder.init({conversationId: CONVERSATION_ID, shopId: SHOP_ID});
+
+    // 初始化 UI
+    ChatUI.init({
+        containerId: 'chat-messages',
+        currentUserId: CHAT_USER_ID,
+        onProductCardClick: function(productId) {
+            window.open('/product/' + productId, '_blank');
+        }
+    });
+
+    ChatClient.init(CONVERSATION_ID, {
+        onConnected: function() {
+            loadInitialHistory();
+        },
+        onDisconnected: function() {
+            console.log('Chat disconnected');
+        },
+        onNewMessage: function(msg) {
+            // 如果消息已经乐观渲染过，用服务器数据更新它
+            if (msg.client_msg_id && ChatUI.hasMessageByClientId(msg.client_msg_id)) {
+                ChatUI.updateMessageFromServer(msg.client_msg_id, msg);
+                return;
+            }
+            ChatUI.renderMessage(msg);
+            if (ChatUI.isAtBottom()) {
+                ChatUI.scrollToBottom();
+            }
+            // 桌面通知
+            if (msg.sender_id !== CHAT_USER_ID && document.visibilityState !== 'visible') {
+                showDesktopNotification(msg);
+            }
+        },
+        onMessageSent: function(clientMsgId, ack) {
+            ChatUI.updateMessageStatus(clientMsgId, { status: 'sent' });
+        },
+        onMessageFailed: function(clientMsgId, error) {
+            ChatUI.updateMessageStatus(clientMsgId, { status: 'failed' });
+        },
+        onReadReceipt: function(data) {
+            ChatUI.updateReadStatus(data.message_ids);
+        },
+        onHistory: function(data) {
+            renderHistory(data);
+        },
+        onRecommendations: function(data) {
+            if (data.products && data.products.length > 0) {
+                ChatUI.renderProductCardList(data.products);
+                ChatUI.scrollToBottom();
+            }
+        },
+        onTyping: function(data) {
+            if (data.user_id !== CHAT_USER_ID) {
+                ChatUI.showTyping(data.user_id, data.user_name, data.is_typing);
+            }
+        },
+        onUnreadUpdate: function(data) {
+            updateUnreadBadges(data.total_unread);
+        },
+        onError: function(data) {
+            console.error('Chat error:', data.message);
+        },
+        onOrderCreated: function(data) {
+            ChatOrder.onOrderCreated(data);
+        },
+        onOrderStatusUpdate: function(data) {
+            // 重新加载历史以刷新订单卡片
+            ChatClient.fetchHistory(null, 50);
+        }
+    });
+
+    // 加载初始历史
+    function loadInitialHistory() {
+        ChatClient.fetchHistory(null, 50);
+        // 进入会话时自动标记所有未读消息为已读
+        ChatClient.markConversationRead();
+    }
+
+    function loadMoreHistory() {
+        var container = document.getElementById('chat-messages');
+        var firstMsg = container.querySelector('.msg-row');
+        if (firstMsg) {
+            var seq = parseInt(firstMsg.getAttribute('data-sequence'));
+            ChatClient.fetchHistory(seq, 50);
+        }
+    }
+
+    function renderHistory(data) {
+        var container = document.getElementById('chat-messages');
+        var loadMore = document.getElementById('load-more');
+
+        // 保留加载更多按钮，清空其他
+        container.innerHTML = '';
+        container.appendChild(loadMore);
+
+        if (data.messages.length === 0) {
+            var empty = document.createElement('div');
+            empty.style.cssText = 'text-align:center;color:#999;padding:40px;font-size:14px;';
+            empty.textContent = '暂无消息，发送第一条消息吧';
+            container.appendChild(empty);
+        } else {
+            data.messages.forEach(function(msg) {
+                ChatUI.renderMessage(msg);
+            });
+            ChatUI.scrollToBottom();
+        }
+
+        if (!data.has_more) {
+            loadMore.style.display = 'none';
+        } else {
+            loadMore.style.display = 'block';
+        }
+    }
+
+    // 发送文本
+    function sendTextMessage() {
+        var input = document.getElementById('msgInput');
+        var text = input.value.trim();
+        if (!text) return;
+
+        var clientMsgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        // 乐观渲染：立即在聊天框中显示消息
+        var optimisticMsg = {
+            id: null,
+            client_msg_id: clientMsgId,
+            conversation_id: CONVERSATION_ID,
+            sender_id: CHAT_USER_ID,
+            sender_name: CHAT_USER_NAME,
+            sender_avatar: CHAT_USER_AVATAR,
+            msg_type: 'text',
+            content: text,
+            extra_data: {},
+            sequence_id: null,
+            status: 'sending',
+            is_read: false,
+            created_at: new Date().toISOString()
+        };
+        ChatUI.renderMessage(optimisticMsg);
+        ChatUI.scrollToBottom();
+
+        ChatClient.sendMessage('text', text, {}, clientMsgId);
+        input.value = '';
+        autoResize(input);
+        document.getElementById('sendBtn').disabled = true;
+        setTimeout(function() { document.getElementById('sendBtn').disabled = false; }, 300);
+    }
+
+    function handleInputKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendTextMessage();
+        }
+    }
+
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    // 图片上传
+    function handleImageUpload() {
+        var fileInput = document.getElementById('imageInput');
+        var file = fileInput.files[0];
+        if (!file) return;
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert('图片大小不能超过10MB');
+            fileInput.value = '';
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append('file', file);
+
+        fetch('/chat/upload', { method: 'POST', body: formData })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.status === 'ok') {
+                    ChatClient.sendMessage('image', data.filename, {
+                        original_name: file.name,
+                        size: file.size
+                    });
+                } else {
+                    alert(data.error || '上传失败');
+                }
+            })
+            .catch(function() {
+                alert('上传失败，请重试');
+            });
+
+        fileInput.value = '';
+    }
+
+    // 桌面通知
+    function requestNotificationPermission() {
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    }
+
+    function showDesktopNotification(msg) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        var senderName = msg.sender_name || '新消息';
+        var body = msg.msg_type === 'text' ? msg.content.substring(0, 50) :
+                   msg.msg_type === 'image' ? '[图片]' : '[商品推荐]';
+        var notif = new Notification(senderName, {
+            body: body,
+            icon: msg.sender_avatar ? '/static/uploads/' + msg.sender_avatar : '/static/logo.png',
+            tag: 'chat_' + msg.conversation_id
+        });
+        notif.onclick = function() { window.focus(); this.close(); };
+        setTimeout(function() { notif.close(); }, 5000);
+    }
+
+    // 暗色模式切换
+    function toggleTheme() {
+        var html = document.documentElement;
+        var current = html.getAttribute('data-theme');
+        var next = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+        // 保存到服务器
+        fetch('/chat/settings', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ theme: next })
+        });
+    }
+
+    // 加载主题设置
+    fetch('/chat/settings')
+        .then(function(r) { return r.json(); })
+        .then(function(s) {
+            if (s.theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeToggleBtn').textContent = '☀️';
+            }
+        });
+
+    // 让 ChatOrder 能访问 ChatClient
+    window.ChatClient = ChatClient;
+
+    // 下单按钮
+    function handleOrderClick() {
+        if (!ChatOrder.shopId) {
+            alert('此会话没有关联店铺，无法下单');
+            return;
+        }
+        ChatOrder.showProductPicker();
+    }
+
+    // 初始化时请求通知权限
+    requestNotificationPermission();
+
+    // 未读角标更新（通信给父窗口或其他 tab）
+    function updateUnreadBadges(total) {
+        // 存储在 localStorage 供同域其他页面读取
+        if (total > 0) {
+            localStorage.setItem('chat_unread_total', total);
+        } else {
+            localStorage.removeItem('chat_unread_total');
+        }
+        // 触发自定义事件
+        window.dispatchEvent(new CustomEvent('unreadUpdate', { detail: { total: total } }));
+    }
+</script>
+</body>
+</html>

@@ -19,12 +19,23 @@ def _migrate_database():
     for col_name in ['nickname', 'avatar', 'phone', 'address', 'gender', 'birthdate', 'email', 'emergency_contact']:
         if col_name not in user_cols:
             db.session.execute(text(f'ALTER TABLE "user" ADD COLUMN {col_name} VARCHAR(255) DEFAULT \'\''))
+    # QuickReply表: msg_type, extra_data, variables列
+    qr_cols = [c['name'] for c in inspector.get_columns('quick_reply')] if 'quick_reply' in inspector.get_table_names() else []
+    for col_name, col_def in [('msg_type', "VARCHAR(20) DEFAULT 'text'"),
+                              ('extra_data', "TEXT DEFAULT '{}'"),
+                              ('variables', "TEXT DEFAULT '[]'")]:
+        if col_name not in qr_cols:
+            db.session.execute(text(f'ALTER TABLE quick_reply ADD COLUMN {col_name} {col_def}'))
+
     # 新建表（若不存在则创建）
     existing_tables = inspector.get_table_names()
     db.session.commit()
-    if 'review' not in existing_tables:
+    new_tables = ['review', 'conversation', 'message', 'quick_reply', 'customer_tag',
+                  'user_notification_setting', 'chat_statistics',
+                  'agent_status', 'transfer_record', 'internal_note', 'chat_order']
+    need_create = any(t not in existing_tables for t in new_tables)
+    if need_create:
         db.create_all()
-        # create_all 只创建不存在的表，不影响已有表
     db.session.commit()
 
 
@@ -45,5 +56,9 @@ def create_app():
 
     from .routes import auth_bp
     app.register_blueprint(auth_bp)
+
+    from .chat import init_socketio, chat_bp
+    app.register_blueprint(chat_bp)
+    init_socketio(app)
 
     return app

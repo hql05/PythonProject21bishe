@@ -3,6 +3,7 @@ import threading
 
 from app import create_app, db
 from app.routes import init_categories
+from app.chat import socketio
 
 app = create_app()
 
@@ -17,4 +18,4 @@ def open_browser():
 
 if __name__ == '__main__':
     threading.Timer(1.5, open_browser).start()
-    app.run(debug=True)
+    socketio.run(app, debug=True, host='127.0.0.1', port=5000, allow_unsafe_werkzeug=True)

@@ -286,6 +286,10 @@
         <a href="/cart">🛒 购物车</a>
         <a href="/order">📦 订单</a>
         <a href="/favorites">💝 收藏</a>
+        <a href="javascript:void(0)" onclick="toggleChatDrawer()" style="position:relative;" id="chatIconLink">
+            💬 消息
+            <span id="chatUnreadBadge" style="display:none;position:absolute;top:-8px;right:-12px;background:#e74c3c;color:#fff;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;padding:0 5px;font-weight:600;">0</span>
+        </a>
         {% if session.role == 'seller' %}
             <a href="/seller">🏪 商家中心</a>
         {% endif %}
@@ -371,6 +375,90 @@
     </div>
     {% endif %}
 
+    <!-- ———— 聊天抽屉 ———— -->
+    <div class="chat-drawer-overlay" id="chatDrawerOverlay" onclick="closeChatDrawer()"></div>
+    <div class="chat-drawer" id="chatDrawer">
+        <div class="drawer-header">
+            <span>消息列表</span>
+            <button onclick="closeChatDrawer()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#2d572c;">✕</button>
+        </div>
+        <div class="drawer-list" id="drawerConversationList">
+            <div style="text-align:center;padding:40px;color:#999;">加载中...</div>
+        </div>
+    </div>
+
+    <style>
+        /* 聊天抽屉样式 */
+        .chat-drawer-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.3); z-index: 998;
+        }
+        .chat-drawer-overlay.active { display: block; }
+
+        .chat-drawer {
+            position: fixed; top: 0; right: -420px; width: 400px; height: 100vh;
+            background: #fff; z-index: 999; transition: right 0.3s ease;
+            box-shadow: -2px 0 16px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column;
+        }
+        .chat-drawer.active { right: 0; }
+
+        .drawer-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 20px; border-bottom: 1px solid #e0e0e0;
+            font-size: 17px; font-weight: 700; color: #2d572c;
+        }
+
+        .drawer-list {
+            flex: 1; overflow-y: auto;
+        }
+        .drawer-list .conv-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 20px; border-bottom: 1px solid #f0f0f0;
+            cursor: pointer; text-decoration: none; color: inherit;
+            transition: background 0.15s;
+        }
+        .drawer-list .conv-item:hover { background: #f0f7e9; }
+        .drawer-list .conv-item.unread { background: #fafdf7; }
+
+        .drawer-list .conv-avatar {
+            width: 48px; height: 48px; border-radius: 50%;
+            overflow: hidden; background: #f0f7e9; flex-shrink: 0;
+        }
+        .drawer-list .conv-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .drawer-list .conv-avatar .av-placeholder {
+            width: 100%; height: 100%; display: flex; align-items: center;
+            justify-content: center; font-size: 18px; color: #2d572c;
+        }
+        .drawer-list .conv-info { flex: 1; min-width: 0; }
+        .drawer-list .conv-name {
+            font-size: 15px; font-weight: 600; color: #1a1a1a;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .drawer-list .conv-shop-name { font-size: 12px; color: #999; }
+        .drawer-list .conv-preview {
+            font-size: 13px; color: #888;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .drawer-list .conv-meta {
+            text-align: right; flex-shrink: 0;
+        }
+        .drawer-list .conv-time { font-size: 11px; color: #bbb; }
+        .drawer-list .conv-unread {
+            display: inline-block; background: #e74c3c; color: #fff;
+            font-size: 11px; min-width: 20px; height: 20px; line-height: 20px;
+            text-align: center; border-radius: 10px; padding: 0 6px;
+            font-weight: 600; margin-top: 4px;
+        }
+
+        .drawer-empty {
+            text-align: center; padding: 60px 20px; color: #999;
+        }
+        @media (max-width: 440px) {
+            .chat-drawer { width: 100vw; right: -100vw; }
+        }
+    </style>
+
     <!-- ———— 轮播JS ———— -->
     <script>
         const imgs = document.querySelectorAll('.carousel img');
@@ -389,6 +477,96 @@
 
         // 自动轮播（3秒切换）
         setInterval(() => showImg(index + 1), 3000);
+
+        // ====== 聊天抽屉功能 ======
+        function toggleChatDrawer() {
+            var drawer = document.getElementById('chatDrawer');
+            var overlay = document.getElementById('chatDrawerOverlay');
+            if (drawer.classList.contains('active')) {
+                closeChatDrawer();
+            } else {
+                drawer.classList.add('active');
+                overlay.classList.add('active');
+                loadConversations();
+            }
+        }
+
+        function closeChatDrawer() {
+            document.getElementById('chatDrawer').classList.remove('active');
+            document.getElementById('chatDrawerOverlay').classList.remove('active');
+        }
+
+        function loadConversations() {
+            fetch('/chat/conversations')
+                .then(function(r) { return r.json(); })
+                .then(function(convs) {
+                    var list = document.getElementById('drawerConversationList');
+                    if (!convs || convs.length === 0) {
+                        list.innerHTML = '<div class="drawer-empty">暂无消息<br><span style="font-size:12px;">浏览商品时可联系商家发起聊天</span></div>';
+                        return;
+                    }
+                    var html = '';
+                    convs.forEach(function(c) {
+                        var name = c.other_name || '未知用户';
+                        var avatarHtml = '';
+                        if (c.other_avatar) {
+                            avatarHtml = '<img src="/static/uploads/' + c.other_avatar + '" alt="">';
+                        } else {
+                            avatarHtml = '<div class="av-placeholder">' + name.charAt(0) + '</div>';
+                        }
+                        var preview = c.last_message || '';
+                        var shopName = c.shop_name ? '<div class="conv-shop-name">' + escapeHtmlChat(c.shop_name) + '</div>' : '';
+                        var unreadBadge = c.unread_count > 0 ? '<span class="conv-unread">' + (c.unread_count > 99 ? '99+' : c.unread_count) + '</span>' : '';
+                        var timeDisplay = (c.last_message_time || '').substring(5);
+                        html += '<a href="/chat/window/' + c.id + '" class="conv-item' + (c.unread_count > 0 ? ' unread' : '') + '">' +
+                            '<div class="conv-avatar">' + avatarHtml + '</div>' +
+                            '<div class="conv-info">' +
+                            '<div class="conv-name">' + escapeHtmlChat(name) + '</div>' +
+                            shopName +
+                            '<div class="conv-preview">' + escapeHtmlChat(preview) + '</div>' +
+                            '</div>' +
+                            '<div class="conv-meta">' +
+                            '<div class="conv-time">' + timeDisplay + '</div>' +
+                            unreadBadge +
+                            '</div>' +
+                            '</a>';
+                    });
+                    list.innerHTML = html;
+                });
+        }
+
+        function escapeHtmlChat(text) {
+            var div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // 加载未读数
+        function refreshUnreadBadge() {
+            fetch('/chat/unread')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var badge = document.getElementById('chatUnreadBadge');
+                    if (data.total > 0) {
+                        badge.style.display = 'inline-block';
+                        badge.textContent = data.total > 99 ? '99+' : data.total;
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                });
+        }
+
+        // 页面加载时刷新未读角标
+        refreshUnreadBadge();
+        // 每 30 秒轮询一次未读数
+        setInterval(refreshUnreadBadge, 30000);
+
+        // 监听其他 tabs 的未读更新事件
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'chat_unread_total') {
+                refreshUnreadBadge();
+            }
+        });
     </script>
 </body>
 </html>

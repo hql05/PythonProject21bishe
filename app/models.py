@@ -106,3 +106,126 @@ class Favorite(db.Model):
     fav_type = db.Column(db.String(20))
     target_id = db.Column(db.Integer)
     created_at = db.Column(db.String(50))
+
+
+class Conversation(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    shop_id = db.Column(db.Integer, db.ForeignKey('shop.id'), nullable=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=True)
+    last_message = db.Column(db.Text, default='')
+    last_message_time = db.Column(db.String(50), default='')
+    last_sender_id = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    is_active = db.Column(db.Boolean, default=True)
+    customer = db.relationship('User', foreign_keys=[user_id], backref='customer_conversations')
+    seller = db.relationship('User', foreign_keys=[seller_id], backref='seller_conversations')
+    shop = db.relationship('Shop', backref='conversations')
+    product = db.relationship('Product', backref='conversations')
+    __table_args__ = (db.UniqueConstraint('user_id', 'seller_id', name='uq_user_seller'),)
+
+
+class Message(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(db.Integer, db.ForeignKey('conversation.id'), nullable=False, index=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    msg_type = db.Column(db.String(20), default='text')
+    content = db.Column(db.Text, default='')
+    extra_data = db.Column(db.Text, default='{}')
+    sequence_id = db.Column(db.Integer, default=0)
+    status = db.Column(db.String(20), default='sent')
+    is_read = db.Column(db.Boolean, default=False)
+    read_at = db.Column(db.String(50), default='')
+    client_msg_id = db.Column(db.String(64), default='')
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    conversation = db.relationship('Conversation', backref='messages')
+    sender = db.relationship('User', backref='messages')
+
+
+class QuickReply(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    category = db.Column(db.String(50), default='通用')
+    content = db.Column(db.Text, nullable=False)
+    msg_type = db.Column(db.String(20), default='text')
+    extra_data = db.Column(db.Text, default='{}')
+    variables = db.Column(db.Text, default='[]')
+    sort_order = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+
+class CustomerTag(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    tag = db.Column(db.String(50), nullable=False)
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    __table_args__ = (db.UniqueConstraint('seller_id', 'customer_id', 'tag', name='uq_customer_tag'),)
+
+
+class UserNotificationSetting(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False)
+    sound_enabled = db.Column(db.Boolean, default=True)
+    sound_type = db.Column(db.String(20), default='default')
+    custom_sound = db.Column(db.String(255), default='')
+    desktop_notify = db.Column(db.Boolean, default=True)
+    muted_conversations = db.Column(db.Text, default='[]')
+    theme = db.Column(db.String(10), default='light')
+
+
+class ChatStatistics(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    date = db.Column(db.String(10), nullable=False)
+    inquiry_count = db.Column(db.Integer, default=0)
+    response_count = db.Column(db.Integer, default=0)
+    converted_count = db.Column(db.Integer, default=0)
+    avg_first_response_seconds = db.Column(db.Integer, default=0)
+    __table_args__ = (db.UniqueConstraint('seller_id', 'date', name='uq_chat_stats'),)
+
+
+class AgentStatus(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'), unique=True, nullable=False, index=True)
+    status = db.Column(db.String(20), default='offline')
+    active_sessions = db.Column(db.Integer, default=0)
+    max_sessions = db.Column(db.Integer, default=5)
+    last_heartbeat = db.Column(db.String(50), default='')
+    updated_at = db.Column(db.String(50), default='')
+
+
+class TransferRecord(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(db.Integer, db.ForeignKey('conversation.id'), nullable=False, index=True)
+    from_agent_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    to_agent_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    reason = db.Column(db.Text, default='')
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+
+class InternalNote(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(db.Integer, db.ForeignKey('conversation.id'), nullable=False, index=True)
+    from_agent_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    to_agent_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    content = db.Column(db.Text, nullable=False)
+    note_type = db.Column(db.String(20), default='note')
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+
+class ChatOrder(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(db.Integer, db.ForeignKey('conversation.id'), nullable=False, index=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    seller_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=False)
+    quantity = db.Column(db.Integer, default=1)
+    spec = db.Column(db.Text, default='')
+    total_price = db.Column(db.Float, default=0.0)
+    status = db.Column(db.String(20), default='pending')
+    main_order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=True)
+    payment_method = db.Column(db.String(20), default='mock')
+    created_at = db.Column(db.String(50), default=datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    updated_at = db.Column(db.String(50), default='')
